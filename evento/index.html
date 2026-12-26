@@ -147,7 +147,7 @@
     }
 
     .para-comer .productos { grid-template-columns: minmax(0, 1fr); gap: 28px; }
-    .para-comer .producto:first-child {
+    .para-comer .producto {
       display: grid;
       grid-template-columns: min(45%, 150px) minmax(0, 1fr);
       align-items: center;
@@ -227,7 +227,7 @@
         align-items: center;
         gap: 16px 42px;
       }
-      .para-comer .producto:first-child { grid-row: span 2; gap: 24px; }
+      .para-comer .producto { grid-row: span 2; gap: 24px; }
       .para-comer .solo-nombre h3 { font-size: clamp(39px, 4.2vw, 58px); }
     }
 
@@ -286,7 +286,7 @@
             </div>
           </li>
           <li class="producto" id="caramel-latte">
-            <img class="vaso" src="ice-latte-corte.webp" width="440" height="440" alt="Vaso de latte con hielo">
+            <img class="vaso" src="caramel-latte-corte.webp" width="440" height="440" alt="Vaso de latte con hielo y caramelo">
             <div class="detalle">
               <h3>Caramel Latte</h3>
               <p class="precio">$3.25</p>
@@ -415,21 +415,24 @@
             </div>
           </li>
           <li class="producto" id="brownie-marmoleado">
-            <div class="detalle solo-nombre">
+            <img class="foto" src="brownie-marmoleado.webp" width="240" height="240" loading="lazy" alt="Brownie marmoleado en un plato">
+            <div class="detalle">
               <h3>Brownie marmoleado</h3>
               <p class="precio">$3.00</p>
               <span class="estado">Agotado</span>
             </div>
           </li>
           <li class="producto" id="cheesecake-de-frutilla">
-            <div class="detalle solo-nombre">
+            <img class="foto" src="cheesecake-frutilla.webp" width="240" height="240" loading="lazy" alt="Porción de cheesecake con frutillas">
+            <div class="detalle">
               <h3>Cheesecake de frutilla</h3>
               <p class="precio">$4.00</p>
               <span class="estado">Agotado</span>
             </div>
           </li>
           <li class="producto" id="scoop-de-helado">
-            <div class="detalle solo-nombre">
+            <img class="foto" src="scoop-helado.webp" width="240" height="240" loading="lazy" alt="Vasito con una bola de helado">
+            <div class="detalle">
               <h3>Scoop de helado</h3>
               <p class="precio">$0.75</p>
               <span class="estado">Agotado</span>
