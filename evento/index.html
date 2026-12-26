@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Consulta las bebidas y la comida de Clowder para el evento de hoy.">
-  <meta name="theme-color" content="#000">
+  <meta name="description" content="Barra libre hasta agotar stock: mira las bebidas y la comida de Clowder en el evento de hoy.">
+  <meta name="theme-color" content="#000000">
   <meta name="robots" content="noindex">
   <title>Menú de hoy · Clowder</title>
   <link rel="icon" href="../icons/clowder-icon-192-v9.png">
@@ -48,6 +48,7 @@
     h1, h2, h3 { font-family: var(--titulares); font-weight: 400; }
     h1 { font-size: clamp(46px, 13vw, 68px); line-height: .98; }
     .portada p { margin-block-start: 5px; font-size: 16px; line-height: 1.35; }
+    .portada .stock { inline-size: fit-content; margin: 6px auto 9px; padding: 5px 14px 6px; background: #faef9a; color: #000; font-family: var(--titulares); font-size: 25px; line-height: 1.1; }
 
     .frias { --franja: var(--frias); }
     .calientes { --franja: var(--calientes); }
@@ -119,8 +120,6 @@
     .vaso {
       inline-size: min(100%, 150px);
       margin-inline: auto;
-      mix-blend-mode: multiply;
-      filter: brightness(1.025);
     }
 
     h3 {
@@ -128,6 +127,10 @@
       line-height: 1.02;
       overflow-wrap: anywhere;
     }
+
+    .detalle .precio { margin-block-start: 3px; font-family: var(--titulares); font-size: 23px; line-height: 1.1; }
+    .para-comer .precio { font-size: 28px; }
+    .agotado .precio { text-decoration: line-through; }
 
     .detalle p {
       margin-block-start: 6px;
@@ -199,6 +202,7 @@
       .marca { inline-size: 184px; }
       h1 { font-size: clamp(75px, 7.6vw, 106px); }
       .portada p { font-size: 19px; }
+      .portada .stock { margin-inline: 0; font-size: 36px; }
       .seccion { padding-block: 42px 49px; }
       .encabezado { padding-block-end: 12px; }
       h2 { font-size: clamp(58px, 6.4vw, 86px); }
@@ -240,7 +244,8 @@
   <header class="portada">
     <img class="marca" src="logo.webp" width="640" height="535" alt="">
     <div>
-      <h1>Esto hay hoy</h1>
+      <h1>Barra libre</h1>
+      <p class="stock">Hasta agotar stock</p>
       <p>Elige aquí y pídenoslo.</p>
     </div>
   </header>
@@ -263,33 +268,37 @@
         </header>
         <ul class="productos" role="list">
           <li class="producto" id="ice-coffee">
-            <img class="vaso" src="ice-koffin.webp" width="240" height="240" alt="Vaso de americano con hielo">
+            <img class="vaso" src="ice-koffin-corte.webp" width="440" height="440" alt="Vaso de americano con hielo">
             <div class="detalle">
               <h3>Ice Coffee</h3>
+              <p class="precio">$2.00</p>
               <p>Americano helado. Pídelo con cold foam.</p>
               <span class="estado">Agotado</span>
             </div>
           </li>
           <li class="producto" id="ice-latte">
-            <img class="vaso" src="ice-latte.webp" width="240" height="240" alt="Vaso de latte con hielo">
+            <img class="vaso" src="ice-latte-corte.webp" width="440" height="440" alt="Vaso de latte con hielo">
             <div class="detalle">
               <h3>Ice Latte</h3>
+              <p class="precio">$2.75</p>
               <p>Espresso, leche y hielo.</p>
               <span class="estado">Agotado</span>
             </div>
           </li>
           <li class="producto" id="caramel-latte">
-            <img class="vaso" src="ice-latte.webp" width="240" height="240" alt="Vaso de latte con hielo">
+            <img class="vaso" src="ice-latte-corte.webp" width="440" height="440" alt="Vaso de latte con hielo">
             <div class="detalle">
               <h3>Caramel Latte</h3>
+              <p class="precio">$3.25</p>
               <p>Latte helado con caramelo salado.</p>
               <span class="estado">Agotado</span>
             </div>
           </li>
           <li class="producto" id="ice-moccatto">
-            <img class="vaso" src="ice-moccatto.webp" width="240" height="240" alt="Vaso de mocaccino con hielo">
+            <img class="vaso" src="ice-moccatto-corte.webp" width="440" height="440" alt="Vaso de mocaccino con hielo">
             <div class="detalle">
               <h3>Ice Moccatto</h3>
+              <p class="precio">$3.25</p>
               <p>Mocaccino helado.</p>
               <span class="estado">Agotado</span>
             </div>
@@ -298,30 +307,34 @@
             <img class="foto" src="milkishaki-fresa.webp" width="240" height="240" loading="lazy" alt="Vaso de milkshake con helado">
             <div class="detalle">
               <h3>Milkshake</h3>
+              <p class="precio">$4.90</p>
               <p>Leche y helado premium.</p>
               <span class="estado">Agotado</span>
             </div>
           </li>
           <li class="producto" id="matcha-latte">
-            <img class="vaso" src="nekomatcha.webp" width="240" height="240" loading="lazy" alt="Vaso de matcha con sorbete">
+            <img class="vaso" src="nekomatcha-corte.webp" width="440" height="440" loading="lazy" alt="Vaso de matcha con sorbete">
             <div class="detalle">
               <h3>Matcha Latte</h3>
+              <p class="precio">$3.50</p>
               <p>Matcha y leche bien fría.</p>
               <span class="estado">Agotado</span>
             </div>
           </li>
           <li class="producto" id="nara-sunset">
-            <img class="vaso" src="nara-sunset.webp" width="240" height="240" loading="lazy" alt="Vaso con capas de naranja y café">
+            <img class="vaso" src="nara-sunset-corte.webp" width="440" height="440" loading="lazy" alt="Vaso con capas de naranja y café">
             <div class="detalle">
               <h3>Nara Sunset</h3>
+              <p class="precio">$3.50</p>
               <p>Naranja y café sobre hielo.</p>
               <span class="estado">Agotado</span>
             </div>
           </li>
           <li class="producto" id="affogato">
-            <img class="vaso" src="affocato.webp" width="480" height="480" loading="lazy" alt="Vaso de helado con espresso">
+            <img class="vaso" src="affocato-corte.webp" width="440" height="440" loading="lazy" alt="Vaso de helado con espresso">
             <div class="detalle">
               <h3>Affogato</h3>
+              <p class="precio">$3.00</p>
               <p>Helado de vainilla con espresso doble.</p>
               <span class="estado">Agotado</span>
             </div>
@@ -338,41 +351,46 @@
         </header>
         <ul class="productos" role="list">
           <li class="producto" id="espresso">
-            <img class="vaso" src="doble-sippi.webp" width="480" height="480" loading="lazy" alt="Vaso pequeño de espresso">
+            <img class="vaso" src="doble-sippi-corte.webp" width="440" height="440" loading="lazy" alt="Vaso pequeño de espresso">
             <div class="detalle">
               <h3>Espresso</h3>
+              <p class="precio">Doble $1.50</p>
               <p>Simple o doble.</p>
               <span class="estado">Agotado</span>
             </div>
           </li>
           <li class="producto" id="americano">
-            <img class="vaso" src="long-tail.webp" width="480" height="480" loading="lazy" alt="Vaso de café americano">
+            <img class="vaso" src="long-tail-corte.webp" width="440" height="440" loading="lazy" alt="Vaso de café americano">
             <div class="detalle">
               <h3>Americano</h3>
+              <p class="precio">$1.80</p>
               <p>Espresso y agua caliente.</p>
               <span class="estado">Agotado</span>
             </div>
           </li>
           <li class="producto" id="cappuccino">
-            <img class="vaso" src="catpuccino.webp" width="480" height="480" loading="lazy" alt="Vaso de cappuccino con espuma">
+            <img class="vaso" src="catpuccino-corte.webp" width="440" height="440" loading="lazy" alt="Vaso de cappuccino con espuma">
             <div class="detalle">
               <h3>Cappuccino</h3>
-              <p>Espresso con leche y espuma suave. Pídelo con sirope.</p>
+              <p class="precio">$2.50</p>
+              <p>Espresso con leche y espuma suave. Con sirope, +$0.50.</p>
               <span class="estado">Agotado</span>
             </div>
           </li>
           <li class="producto" id="mocaccino">
-            <img class="vaso" src="moccatto.webp" width="480" height="480" loading="lazy" alt="Vaso de mocaccino con cacao">
+            <img class="vaso" src="moccatto-corte.webp" width="440" height="440" loading="lazy" alt="Vaso de mocaccino con cacao">
             <div class="detalle">
               <h3>Mocaccino</h3>
-              <p>Espresso, cacao y leche caliente. Pídelo con sirope.</p>
+              <p class="precio">$3.00</p>
+              <p>Espresso, cacao y leche caliente. Con sirope, +$0.50.</p>
               <span class="estado">Agotado</span>
             </div>
           </li>
           <li class="producto" id="chocolate-caliente">
-            <img class="vaso" src="cozy-claws.webp" width="480" height="480" loading="lazy" alt="Vaso de chocolate caliente">
+            <img class="vaso" src="cozy-claws-corte.webp" width="440" height="440" loading="lazy" alt="Vaso de chocolate caliente">
             <div class="detalle">
               <h3>Chocolate caliente</h3>
+              <p class="precio">$2.75</p>
               <p>Cacao con leche caliente.</p>
               <span class="estado">Agotado</span>
             </div>
@@ -391,6 +409,7 @@
             <img class="foto" src="empanadas.webp" width="240" height="240" loading="lazy" alt="Empanadas doradas">
             <div class="detalle">
               <h3>Empanada de pollo</h3>
+              <p class="precio">$2.40</p>
               <p>Con salsa verde.</p>
               <span class="estado">Agotado</span>
             </div>
@@ -398,12 +417,14 @@
           <li class="producto" id="brownie-marmoleado">
             <div class="detalle solo-nombre">
               <h3>Brownie marmoleado</h3>
+              <p class="precio">$3.00</p>
               <span class="estado">Agotado</span>
             </div>
           </li>
           <li class="producto" id="scoop-de-helado">
             <div class="detalle solo-nombre">
               <h3>Scoop de helado</h3>
+              <p class="precio">$0.75</p>
               <span class="estado">Agotado</span>
             </div>
           </li>
