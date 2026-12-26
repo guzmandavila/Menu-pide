@@ -26,12 +26,12 @@
 <meta name="twitter:image" content="https://clowder.cafe/banners/mini-pizza.jpeg">
 <link rel="icon" type="image/png" href="assets/image-37567444807043c1.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./styles.css?v=20261102-menu-noviembre">
-<link rel="stylesheet" href="./order-ticket.css?v=20261026">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="preload" href="fuentes/Doughie.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="./styles.css?v=20261225-evento">
+<link rel="stylesheet" href="./order-ticket.css?v=20261225-evento">
 </head>
 <body>
-<noscript><style>.intro-splash{display:none}</style></noscript>
 <div class="sticky-top">
 <header>
   <div class="header-actions">
@@ -50,7 +50,7 @@
   </div>
   <div class="header-secondary-actions">
   <span class="theme-toggle" id="themeToggle" role="img" aria-label="Clowder">
-    <img class="theme-cat-logo theme-cat-logo-dark-mode" width="2250" height="2250" decoding="async" src="assets/clowder-mark-dark-mode.png" alt="">
+    <img class="theme-cat-logo theme-cat-logo-dark-mode" width="128" height="128" decoding="async" src="recortes/marca-barra.webp" alt="">
   </span>
   </div>
   </div>
@@ -58,16 +58,13 @@
 </header>
 <div class="compact-cat-title" id="compactCatTitle"></div>
 
-<div class="cats-wrap"><nav class="cats" id="cats"></nav></div>
+<div class="cats-wrap"><nav class="cats" id="cats" aria-label="Categorías del menú"></nav></div>
+<nav class="cats mobile-cats" id="mobileCats" aria-label="Categorías del menú"></nav>
 </div>
 
 <header class="home-brand">
-  <img class="logo" width="1374" height="1149" decoding="async" src="assets/image-b30d7df6a35a7973.png" alt="Clowder">
-  <div class="tag-row">
-    <svg class="doodle-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0 L14.2 9.8 L24 12 L14.2 14.2 L12 24 L9.8 14.2 L0 12 L9.8 9.8 Z"/></svg>
-    <div class="tag">arma tu pedido</div>
-    <svg class="doodle-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0 L14.2 9.8 L24 12 L14.2 14.2 L12 24 L9.8 14.2 L0 12 L9.8 9.8 Z"/></svg>
-  </div>
+  <img class="logo" width="640" height="535" decoding="async" src="evento/logo.webp" alt="Clowder">
+  <h1 class="tag">Arma tu pedido</h1>
 </header>
 
 <section id="whatsappRecovery" class="order-history order-recovery" hidden aria-labelledby="recoveryTitle">
@@ -96,15 +93,15 @@
   </div>
 </aside>
 
-<section id="birthdayNotice" hidden style="max-width:720px;margin:16px auto;padding:20px;border-radius:20px;background:#faef9a;color:#332519;box-sizing:border-box" aria-labelledby="birthdayTitle">
-  <img src="banners/cumple-gato-mesero.png" alt="El gato mesero celebra su cumpleaños con un pastel, café y un michi, en una ilustración cálida de Clowder." width="1049" height="1499" loading="lazy" decoding="async" style="display:block;width:100%;max-width:300px;height:auto;margin:0 auto 18px;border-radius:14px">
-  <h2 id="birthdayTitle" style="margin:0 0 8px">🎂 ¡El gato mesero está de cumpleaños!</h2>
+<section id="birthdayNotice" hidden aria-labelledby="birthdayTitle">
+  <img src="banners/cumple-gato-mesero.png" alt="El gato mesero celebra su cumpleaños con un pastel, café y un michi, en una ilustración cálida de Clowder." width="1049" height="1499" loading="lazy" decoding="async">
+  <h2 id="birthdayTitle">🎂 ¡El gato mesero está de cumpleaños!</h2>
   <p id="birthdayHours" role="status"></p>
   <p>Su mejor regalo: ayudar a los michis de la calle. Tu aporte de cumpleaños, desde $1, se destina a nuestra ayuda social animal. 🐾</p>
-  <form onsubmit="openBirthdayGift(event)" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+  <form onsubmit="openBirthdayGift(event)">
     <label for="birthdayAmount">Tu regalo ($)</label>
-    <input id="birthdayAmount" type="number" min="1" step="0.01" value="1" required style="width:90px;padding:10px;font:inherit">
-    <button type="submit" style="padding:12px;border-radius:12px;cursor:pointer;font:inherit">🎁 Regalar desde $1</button>
+    <input id="birthdayAmount" type="number" min="1" step="0.01" value="1" required>
+    <button type="submit">🎁 Regalar desde $1</button>
   </form>
   <p id="birthdayGiftInstructions" hidden>Transfiere el valor elegido a una de nuestras cuentas y adjunta tu comprobante en WhatsApp. <a id="birthdayReceipt" data-whatsapp target="_blank" rel="noopener">Enviar comprobante</a>. Abrir WhatsApp no confirma el aporte.</p>
 </section>
@@ -118,7 +115,7 @@
 
 <footer id="preview-footer" class="footer-mascot footer-compact">
   <div class="footer-brand">
-    <img src="assets/image-1241ecc6e22c2542.png" loading="lazy" decoding="async" width="900" height="891" alt="Clowder Coffee House">
+    <img src="evento/gato.webp" loading="lazy" decoding="async" width="640" height="634" alt="Clowder Coffee House">
     <button class="install-toggle" id="installToggle" onclick="installApp()" aria-label="Instalar Clowder">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
       Instalar Clowder
@@ -128,7 +125,7 @@
     <h2 class="footer-heading">Sigamos en contacto</h2><p class="footer-ig-cta">Descubre nuestras novedades o comparte una idea.</p>
     <nav class="footer-links" aria-label="Comunidad Clowder">
   <a class="footer-mascot-ig" href="https://www.instagram.com/clowdercoffeehouse/" target="_blank" rel="noopener" aria-label="Instagram de Clowder">
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs><linearGradient id="igGradient" x1="2" y1="22" x2="22" y2="2"><stop stop-color="#feda75"/><stop offset=".35" stop-color="#fa7e1e"/><stop offset=".7" stop-color="#d62976"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs><rect x="3" y="3" width="18" height="18" rx="5" stroke="url(#igGradient)" stroke-width="2.2"/><circle cx="12" cy="12" r="4.2" stroke="url(#igGradient)" stroke-width="2.2"/><circle cx="17.4" cy="6.7" r="1.1" fill="#d62976"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="2.2"/><circle cx="17.4" cy="6.7" r="1.1" fill="currentColor"/></svg>
     <span>Instagram<small>@clowdercoffeehouse</small></span><span class="footer-link-arrow" aria-hidden="true">↗︎</span>
   </a>
   <a class="footer-suggestion-link" href="https://share.forms.app/form/6a9ef996fdd4755e6a546004" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.5 9.3 9.3 0 0 1-4.2-1L3 20l1.5-4.4A8.1 8.1 0 0 1 3 11.5 8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5Z"/><path d="M8 11.5h8M12 7.5v8"/></svg><span>Buzón de sugerencias<small>Nos encantará leerte</small></span><span class="footer-link-arrow" aria-hidden="true">↗︎</span></a>
@@ -190,9 +187,9 @@
         <span class="guide-num">1</span>
         <div class="guide-mock">
           <span class="mock-cats-row">
-            <span class="mock-bubble" style="background:#442C19;"></span>
-            <span class="mock-bubble" style="background:#B6DAEA;"></span>
-            <span class="mock-bubble" style="background:#3F854A;"></span>
+            <span class="mock-bubble" style="background:var(--calientes)"></span>
+            <span class="mock-bubble" style="background:var(--frias)"></span>
+            <span class="mock-bubble" style="background:var(--matcha)"></span>
           </span>
         </div>
         <div class="guide-caption">Toca una categoría</div>
@@ -306,7 +303,7 @@
           <button id="btnLlevar" onclick="setMode('llevar')">Para llevar</button>
           <button id="btnDelivery" onclick="setMode('delivery')">Delivery</button>
         </div>
-        <div class="delivery-hint" id="deliveryHint"><strong>DELIVERY EN BICI</strong> · Canaria · Gratis · Según disponibilidad<br><span>Preparación + 5 min de entrega</span></div>
+        <div class="delivery-hint" id="deliveryHint"><strong>Delivery en bici</strong> · Canaria · Gratis · Según disponibilidad<br><span>Preparación + 5 min de entrega</span></div>
         <div class="delivery-fields" id="deliveryFields">
           <label>Manzana<input type="number" id="deliveryManzana" inputmode="numeric" pattern="[0-9]*" min="0" step="1" placeholder="Ej. 12" oninput="updateBars()"></label>
           <label>Villa<input type="number" id="deliveryVilla" inputmode="numeric" pattern="[0-9]*" min="0" step="1" placeholder="Ej. 8" oninput="updateBars()"></label>
@@ -349,6 +346,6 @@
 
 <script src="./contact-config.js"></script>
 <script src="./order-ticket.js?v=20261026"></script>
-<script src="./app.js?v=20261125-sin-promo-milkishaki"></script>
+<script src="./app.js?v=20261225-evento"></script>
 </body>
 </html>

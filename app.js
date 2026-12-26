@@ -23,27 +23,27 @@ const MENU = [
 
   // ---- Bebidas Calientes ----
   { id:'strawberry-catpuccino', cat:'Bebidas Calientes', name:'Strawberry Catpuccino', classic:'Cappuccino de fresa', desc:'Espresso, fresa y leche espumada.', price:3.00, availableFrom:'2026-09-19T00:00:00-05:00', availableUntil:'2026-09-28T00:00:00-05:00', promoNote:'Disponible del 19 al 27 de septiembre, hasta las 23:59.', img:'banners/bc-strawberry-catpuccino.jpeg' },
-  { id:'catpuccino', cat:'Bebidas Calientes', name:'Catpuccino', classic:'Cappuccino', syrupOption:['vainilla-francesa','caramelo-salado'], desc:'Espresso con leche y espuma suave.', price:2.50, milk:true, img:'miniaturas/bc-catpuccino.jpg' },
-  { id:'cozy-claws', cat:'Bebidas Calientes', name:'Cozy Claws', classic:'Chocolate caliente', syrupOption:['vainilla-francesa','caramelo-salado'], desc:'Cacao con leche caliente.', price:2.75, milk:true, img:'miniaturas/bc-cozy-claws.jpg' },
-  { id:'doble-sippi', cat:'Bebidas Calientes', name:'Doble Sippi', classic:'Espresso doble', syrupOption:['vainilla-francesa','caramelo-salado'], desc:'Doble shot, doble felicidad.', price:1.50, img:'miniaturas/bc-doble-sippi.jpg' },
-  { id:'long-tail', cat:'Bebidas Calientes', name:'Long Tail', classic:'Americano', syrupOption:['vainilla-francesa','caramelo-salado'], group:'long-tail-intensity', flavor:'Intensidad: Estándar', strengthLevel:'estandar', desc:'Espresso + agua caliente, perfecto para charlas largas.', price:1.80, img:'miniaturas/bc-long-tail.jpg' },
-  { id:'long-tail-suave', cat:'Bebidas Calientes', name:'Long Tail', classic:'Americano', syrupOption:['vainilla-francesa','caramelo-salado'], group:'long-tail-intensity', flavor:'Intensidad: Suave', strengthLevel:'suave', desc:'Espresso + agua caliente, perfecto para charlas largas.', price:1.80, img:'miniaturas/bc-long-tail.jpg' },
-  { id:'long-tail-muy-suave', cat:'Bebidas Calientes', name:'Long Tail', classic:'Americano', syrupOption:['vainilla-francesa','caramelo-salado'], group:'long-tail-intensity', flavor:'Intensidad: Muy Suave', strengthLevel:'muy-suave', desc:'Espresso + agua caliente, perfecto para charlas largas.', price:1.80, img:'miniaturas/bc-long-tail.jpg' },
-  { id:'moccatto', cat:'Bebidas Calientes', name:'Moccatto', classic:'Mocaccino', syrupOption:['vainilla-francesa','caramelo-salado'], desc:'Espresso, cacao y leche caliente.', price:3.0, milk:true, img:'miniaturas/bc-moccatto.jpg' },
+  { id:'catpuccino', cat:'Bebidas Calientes', name:'Catpuccino', classic:'Cappuccino', syrupOption:['vainilla-francesa','caramelo-salado'], desc:'Espresso con leche y espuma suave.', price:2.50, milk:true, img:'recortes/catpuccino.webp' },
+  { id:'cozy-claws', cat:'Bebidas Calientes', name:'Cozy Claws', classic:'Chocolate caliente', syrupOption:['vainilla-francesa','caramelo-salado'], desc:'Cacao con leche caliente.', price:2.75, milk:true, img:'recortes/cozy-claws.webp' },
+  { id:'doble-sippi', cat:'Bebidas Calientes', name:'Doble Sippi', classic:'Espresso doble', syrupOption:['vainilla-francesa','caramelo-salado'], desc:'Doble shot, doble felicidad.', price:1.50, img:'recortes/doble-sippi.webp' },
+  { id:'long-tail', cat:'Bebidas Calientes', name:'Long Tail', classic:'Americano', syrupOption:['vainilla-francesa','caramelo-salado'], group:'long-tail-intensity', flavor:'Intensidad: Estándar', strengthLevel:'estandar', desc:'Espresso + agua caliente, perfecto para charlas largas.', price:1.80, img:'recortes/long-tail.webp' },
+  { id:'long-tail-suave', cat:'Bebidas Calientes', name:'Long Tail', classic:'Americano', syrupOption:['vainilla-francesa','caramelo-salado'], group:'long-tail-intensity', flavor:'Intensidad: Suave', strengthLevel:'suave', desc:'Espresso + agua caliente, perfecto para charlas largas.', price:1.80, img:'recortes/long-tail.webp' },
+  { id:'long-tail-muy-suave', cat:'Bebidas Calientes', name:'Long Tail', classic:'Americano', syrupOption:['vainilla-francesa','caramelo-salado'], group:'long-tail-intensity', flavor:'Intensidad: Muy Suave', strengthLevel:'muy-suave', desc:'Espresso + agua caliente, perfecto para charlas largas.', price:1.80, img:'recortes/long-tail.webp' },
+  { id:'moccatto', cat:'Bebidas Calientes', name:'Moccatto', classic:'Mocaccino', syrupOption:['vainilla-francesa','caramelo-salado'], desc:'Espresso, cacao y leche caliente.', price:3.0, milk:true, img:'recortes/moccatto.webp' },
 
   // ---- Bebidas Frías ----
-  { id:'affocato', cat:'Bebidas Calientes', name:'AffoCato', desc:'Helado de vainilla Madagascar con espresso doble.', price:3.00, img:'miniaturas/bf-affocato.jpg' },
+  { id:'affocato', cat:'Bebidas Calientes', name:'AffoCato', desc:'Helado de vainilla Madagascar con espresso doble.', price:3.00, img:'recortes/affocato.webp' },
   { id:'berrybloom', soldOut:true, cat:'Bebidas Frías', name:'BerryBloom', classic:'Limonada de fresa', classicTheme:'fresh', order:6, desc:'Fresa, limón y miel sobre hielo.', price:2.75, img:'assets/image-45bed35fc31fb6b1.jpg' },
   { id:'blue-lemon', soldOut:true, cat:'Bebidas Frías', name:'Blue Lemon', classic:'Limonada de arándano', classicTheme:'fresh', order:6, desc:'Arándano, limón y miel sobre hielo.', price:2.95 },
-  { id:'ice-koffin', cat:'Bebidas Frías', name:'Ice Koffin', classic:'Americano helado', classicTheme:'fresh', order:1, desc:'Espresso, agua y hielo.', price:2.00, img:'assets/image-cc920e9b95fa9297.jpg' },
-  { id:'nara-sunset', cat:'Bebidas Frías', name:'Nara Sunset', classic:'Naranja y café', classicTheme:'fresh', order:5, desc:'Naranja y café sobre hielo.', price:3.5, img:'assets/image-564f15ba92421bf9.jpg' },
-  { id:'nimbus', cat:'Bebidas Frías', name:'Ice Moccatto', classic:'Mocaccino helado', classicTheme:'fresh', order:3, desc:'Espresso, leche y chocolate, bien fríos.', price:3.25, milk:true, img:'assets/image-de2fc99b743f1564.jpg' },
-  { id:'vanilatte', cat:'Bebidas Frías', name:'Ice Latte', classic:'Latte helado', classicTheme:'fresh', order:2, syrupOption:['vainilla-francesa','caramelo-salado'], desc:'Espresso, leche y hielo.', price:2.75, milk:true, img:'assets/image-c2358fbf75d9fa28.jpg' },
+  { id:'ice-koffin', cat:'Bebidas Frías', name:'Ice Koffin', classic:'Americano helado', classicTheme:'fresh', order:1, desc:'Espresso, agua y hielo.', price:2.00, img:'recortes/ice-koffin.webp' },
+  { id:'nara-sunset', cat:'Bebidas Frías', name:'Nara Sunset', classic:'Naranja y café', classicTheme:'fresh', order:5, desc:'Naranja y café sobre hielo.', price:3.5, img:'recortes/nara-sunset.webp' },
+  { id:'nimbus', cat:'Bebidas Frías', name:'Ice Moccatto', classic:'Mocaccino helado', classicTheme:'fresh', order:3, desc:'Espresso, leche y chocolate, bien fríos.', price:3.25, milk:true, img:'recortes/ice-moccatto.webp' },
+  { id:'vanilatte', cat:'Bebidas Frías', name:'Ice Latte', classic:'Latte helado', classicTheme:'fresh', order:2, syrupOption:['vainilla-francesa','caramelo-salado'], desc:'Espresso, leche y hielo.', price:2.75, milk:true, img:'recortes/ice-latte.webp' },
 
 
   // ---- Matcha ----
-  { id:'nekomatchalatte', cat:'Matcha', name:'NekoMatchaLatte', syrupOption:['caramelo','vainilla'], desc:'Matcha y leche bien fría. Verde, suave y cremoso. Se bebe despacio, si te acuerdas.', price:3.5, milk:true, img:'assets/image-a21806fe3017f9d8.jpg' },
-  { id:'sakuramatcha-latte', soldOut:true, cat:'Matcha', name:'SakuraMatcha Latte', desc:'Matcha, leche y puré real de fresa sobre hielo.', price:4.15, milk:true, img:'assets/image-73038c7da3c63e99.jpg' },
+  { id:'nekomatchalatte', cat:'Matcha', name:'NekoMatchaLatte', syrupOption:['caramelo','vainilla'], desc:'Matcha y leche bien fría. Verde, suave y cremoso. Se bebe despacio, si te acuerdas.', price:3.5, milk:true, img:'recortes/nekomatcha.webp' },
+  { id:'sakuramatcha-latte', soldOut:true, cat:'Matcha', name:'SakuraMatcha Latte', desc:'Matcha, leche y puré real de fresa sobre hielo.', price:4.15, milk:true, img:'recortes/sakura.webp' },
   { id:'blueberry-matcha', soldOut:true, order:0, cat:'Matcha', name:'Blueberry Matcha', desc:'Matcha, leche y puré real de arándano sobre hielo.', price:4.45, milk:true, img:'assets/blueberry-matcha.jpeg' },
 
   // ---- Panadería ----
@@ -215,15 +215,15 @@ function refreshDrinksOnlyNotice(){
 
 /* Colores secundarios de marca — uno por categoría de sabor */
 const CAT_COLORS = {
-  'Bebidas Calientes': '#8A4B2A',
-  'Bebidas Frías':     '#82708B',
-  'Matcha':            '#69734A',
-  'Snack Dulce':        '#A86545',
-  'Snack Sal':          '#B28A3E',
-  'Congelados y Más':   '#81758C',
-  'Merch Clowder':     '#76665A',
-  'Bebida del Mes':     '#B76535',
-  'Combos':             '#B07835',
+  'Bebidas Calientes':  '#faef9a',
+  'Bebidas Frías':      '#b6daea',
+  'Matcha':             '#d5c8df',
+  'Snack Dulce':        '#ffa6d2',
+  'Snack Sal':          '#cc835a',
+  'Congelados y Más':   '#b6daea',
+  'Merch Clowder':      '#d5c8df',
+  'Bebida del Mes':     '#ffa6d2',
+  'Combos':             '#faef9a',
 };
 function catColor(c){ return CAT_COLORS[c] || 'transparent'; }
 function lighten(hex, amt){
@@ -232,7 +232,7 @@ function lighten(hex, amt){
   const nr = Math.round(r + (255-r)*amt), ng = Math.round(g + (255-g)*amt), nb = Math.round(b + (255-b)*amt);
   return `rgb(${nr},${ng},${nb})`;
 }
-function pastelBg(c){ const hex = catColor(c); return hex==='transparent' ? 'transparent' : lighten(hex, 0.45); }
+function pastelBg(c){ return catColor(c); }
 
 // La portada inicial muestra las categorías disponibles.
 let activeCat = CATS.includes('Bebida del Mes') ? 'Bebida del Mes' : (CATS.includes('Bebidas Frías') ? 'Bebidas Frías' : CATS[0]);
@@ -396,23 +396,12 @@ function persistOrderDraft(){
 let catsCollapsed = false; // al inicio se muestra la portada con todas las categorías
 function renderCats(){
   const el = document.getElementById('cats');
-  if(categoryHome || (catsCollapsed && !window.matchMedia('(min-width:1024px)').matches)){
-    // La pastilla activa funciona como acceso para volver a la lista completa.
-    el.innerHTML = '';
-    return;
-  }
-  el.innerHTML = visibleCats().map(c => {
+  el.innerHTML = categoryHome ? '' : visibleCats().map(c => {
     const active = c===activeCat;
-    const color = catColor(c);
     const isPromo = c === 'Bebida del Mes' || c === 'Combos';
-    // Todas llevan su color: la lista solo se ve al elegir, así que no hay
-    // riesgo de confundir cuál está seleccionada.
-    // La activa va con el color pleno; las demás con una versión suave del mismo.
-    const style = active
-      ? `style="background:${color}; border-color:${color}; color:${textColorFor(color)};"`
-      : `style="background:${lighten(color,0.62)}; border-color:${lighten(color,0.25)}; color:#3a3229;"`;
-    return `<button class="cat-btn ${active?'active':''} ${isPromo?'cat-btn-promo':''}" ${style} onclick="selectCat('${c}')"><span class="cat-dot" style="background:${active?textColorFor(color):color}"></span>${c}</button>`;
+    return `<button type="button" class="cat-btn ${active?'active':''} ${isPromo?'cat-btn-promo':''}" style="--category-color:${catColor(c)}" ${active?'aria-current="page"':''} onclick="selectCat('${c}'); window.scrollTo(0, 0)">${c}</button>`;
   }).join('');
+  document.getElementById('mobileCats').innerHTML = el.innerHTML;
 }
 window.matchMedia('(min-width:1024px)').addEventListener('change', () => renderCats());
 function syncHeaderCompact(){
@@ -426,7 +415,7 @@ function syncHeaderCompact(){
   const titleEl = document.getElementById('compactCatTitle');
   if(titleEl){
     if(catsCollapsed || categoryHome){
-      const color = categoryHome ? '#40323d' : catColor(activeCat);
+      const color = categoryHome ? '#000000' : catColor(activeCat);
       const textColor = textColorFor(color);
       titleEl.style.background = color;
       titleEl.style.borderColor = color;
@@ -468,26 +457,9 @@ window.addEventListener('scroll', () => {
   headerScrollFrame = requestAnimationFrame(() => {
     headerScrollFrame = 0;
     syncScrolledHeader();
-    syncBannerScroll();
   });
 }, {passive:true});
-window.addEventListener('resize', () => { syncScrolledHeader(true); syncBannerScroll(); });
-function syncBannerScroll(){
-  const banner = document.querySelector('#menu .cat-banner');
-  const products = document.querySelector('#menu .menu-products');
-  if(!banner || !products) return;
-  if(window.matchMedia('(min-width:1024px)').matches){
-    banner.style.removeProperty('opacity');
-    banner.style.removeProperty('pointer-events');
-    return;
-  }
-  const top = document.querySelector('.sticky-top')?.offsetHeight || 0;
-  banner.style.setProperty('--banner-sticky-top', `${top}px`);
-  const distance = products.getBoundingClientRect().top - top;
-  const progress = Math.max(0, Math.min(1, 1 - distance / Math.max(1, banner.offsetHeight)));
-  banner.style.opacity = String(1 - progress);
-  banner.style.pointerEvents = progress > .85 ? 'none' : '';
-}
+window.addEventListener('resize', () => { syncScrolledHeader(true); });
 // Cada categoría es una pantalla real del historial; el carrito vive aparte.
 history.replaceState({...history.state, clowderMenu:true, category:null}, '', location.href);
 window.addEventListener('popstate', event => {
@@ -615,32 +587,25 @@ document.addEventListener('error', event => {
 }, true);
 
 function categoryThumbnail(category){
-  const banners = CAT_BANNERS[category] || [];
-  // La portada de Matcha debe usar su banner; para estas categorías elegimos
-  // una imagen de producto concreta para evitar fotos estacionales o repetidas.
-  if(category === 'Matcha'){
-    const blueberry = MENU.find(item => item.id === 'blueberry-matcha');
-    if(blueberry?.img) return blueberry.img;
-    const matchaBanner = banners.find(banner => !banner.hidden && banner.img && !banner.productId);
-    if(matchaBanner) return matchaBanner.img;
-  }
-  if(category === 'Bebidas Calientes') return 'miniaturas/bc-catpuccino.jpg';
-  if(category === 'Snack Dulce') return 'assets/ochips.jpeg';
-  const productBanner = banners.find(banner => !banner.hidden && banner.img && banner.productId
-    && MENU.some(product => product.id === banner.productId && !HIDDEN_ITEM_IDS.includes(product.id) && isWithinAvailability(product)));
-  if(productBanner) return productBanner.img;
+  const portada = {
+    'Bebidas Calientes': ['recortes/catpuccino.webp', 440, 440],
+    'Bebidas Frías': ['recortes/ice-latte.webp', 440, 440],
+    'Matcha': ['recortes/nekomatcha.webp', 440, 440],
+    'Snack Dulce': ['recortes/portada-dulce.webp', 256, 256],
+    'Snack Sal': ['evento/empanadas.webp', 240, 240],
+  };
+  if(portada[category]) return portada[category];
   const product = MENU.find(item => item.cat === category && !HIDDEN_ITEM_IDS.includes(item.id) && !item.soldOut && item.img && isWithinAvailability(item));
-  if(product) return product.img;
-  const banner = banners.find(item => !item.hidden && item.img && !item.productId);
-  return banner?.img || 'assets/image-b30d7df6a35a7973.png';
+  return [product?.img || 'evento/logo.webp', 640, 535];
 }
 function renderCategoryHome(){
   const tiles = visibleCats().map(category => {
-    const image = categoryThumbnail(category);
-    const color = catColor(category);
-    const imageScale = '1';
-    const imagePosition = category === 'Snack Dulce' ? '50% 0%' : '50% 50%';
-    return `<button type="button" class="category-tile" style="--tile-accent:${color};--tile-pill-text:${textColorFor(color)};--tile-image-scale:${imageScale};--tile-image-position:${imagePosition}" onclick="selectCat('${escapeHtml(category)}')" aria-label="Abrir categoría ${escapeHtml(category)}"><img src="${escapeHtml(image)}" alt="" loading="eager" decoding="async"><span class="category-tile-shade"></span><span class="category-tile-name">${escapeHtml(category)}</span></button>`;
+    const [image, width, height] = categoryThumbnail(category);
+    const photo = image.startsWith('recortes/') && image !== 'recortes/portada-dulce.webp' ? 'tile-cutout' : 'tile-photo';
+    return `<div class="category-band" style="--category-color:${catColor(category)}">
+      <button type="button" class="category-tile" onclick="selectCat('${escapeHtml(category)}'); window.scrollTo(0, 0)" aria-label="Abrir categoría ${escapeHtml(category)}"><span class="category-tile-name">${escapeHtml(category)}</span><span class="category-tile-arrow" aria-hidden="true">↗</span></button>
+      <img class="${photo}" src="${escapeHtml(image)}" width="${width}" height="${height}" alt="${escapeHtml(category)}" decoding="async">
+    </div>`;
   }).join('');
   return `<section class="category-home-view" aria-label="Categorías del menú"><div class="category-home-grid">${tiles}</div></section>`;
 }
@@ -649,6 +614,7 @@ function renderMenu(){
   if(!visibleCats().includes(activeCat)) categoryHome = true;
   const el = document.getElementById('menu');
   if(categoryHome){
+    el.style.removeProperty('--category-color');
     el.innerHTML = renderCategoryHome();
     return;
   }
@@ -702,9 +668,9 @@ function renderMenu(){
     const controls = banners.length > 1 ? `<div class="cat-banner-controls"><button type="button" class="cat-banner-arrow" data-step="-1" aria-label="Promoción anterior">‹</button>${dots}<button type="button" class="cat-banner-arrow" data-step="1" aria-label="Promoción siguiente">›</button></div>` : '';
     bannerHtml = `<div class="cat-banner"><div class="cat-banner-track" id="catBannerTrack" ${banners.length > 1 ? 'tabindex="0" role="region" aria-label="Promociones: usa las flechas para navegar"' : ''}>${slides}</div>${controls}</div>`;
   }
-  const seasonalHtml = '';
-  const sectionLabelHtml = catsCollapsed ? '' : `<div class="section-label"><span class="cat-dot" style="background:${catColor(activeCat)}"></span>${activeCat}</div>`;
-  el.innerHTML = sectionLabelHtml + seasonalHtml + bannerHtml + '<div class="menu-products">' + display.map(i=>{
+  el.style.setProperty('--category-color', pastelBg(activeCat));
+  const sectionLabelHtml = `<h2 class="section-label">${escapeHtml(activeCat)}</h2>`;
+  el.innerHTML = `<section class="category-content">${sectionLabelHtml}${bannerHtml}<div class="menu-products">` + display.map(i=>{
     const options = productOptions(i.id);
     const lineId = cartLineId(i.id, options);
     const inCart = cart[lineId];
@@ -713,16 +679,16 @@ function renderMenu(){
     const milk = options.milk;
     const scoop = options.scoop;
     const syrup = options.syrup;
-    const flavorColor = FLAVOR_COLORS[i.flavor] || '#1a1310';
-    const flavorText = textColorFor(flavorColor);
     const closedNow = !i.comingSoon && !i.soldOut && !isItemOrderable(i);
     // Fuera de horario se conserva el precio y se bloquea solo el botón "+".
     // Así la tarjeta no se llena con el estado "Cerrado" repetido.
     const badgeText = i.comingSoon ? (i.comingSoonLabel || 'Próximamente') : (i.soldOut ? 'Vuelve pronto' : null);
     const badgeClass = i.comingSoon ? 'coming-soon-price' : (i.soldOut ? 'sold-out-price' : '');
     const unavailableNote = i.comingSoon ? (i.comingSoonNote || 'Todavía no está disponible para pedir.') : (i.soldOut ? (i.soldOutNote || 'Estamos preparando su regreso.') : '');
+    const productHeading = escapeHtml(i.__isGroup ? GROUP_NAMES[i.__group] : i.name)
+      .replace(/([a-záéíóúñ])([A-ZÁÉÍÓÚÑ])/g, '$1<wbr>$2');
     const variantSelect = i.__isGroup ? `
-      <select class="variant-select" style="background-color:${flavorColor}; color:${flavorText}; background-image:${arrowSvg(flavorText)};" onchange="closeTouchSelector(this); selectVariant('${i.__group}', this.value)">
+      <select class="variant-select" aria-label="Variante de ${escapeHtml(GROUP_NAMES[i.__group])}" onchange="closeTouchSelector(this); selectVariant('${i.__group}', this.value)">
         ${i.__variants.map(v=>`<option value="${v.id}" ${v.id===i.id?'selected':''}>${v.flavor}${v.comingSoon ? ' — Vuelve pronto' : ''}</option>`).join('')}
       </select>` : '';
     const priceHtml = !i.comingSoon ? `<div class="item-price-col">
@@ -730,22 +696,28 @@ function renderMenu(){
       <div class="item-price">$${i.price.toFixed(2)}</div>
     </div>` : '';
     return `
-    <div id="menu-group-${i.__group || i.id}" class="item ${i.featured?'item-featured':''} ${i.cat==='Combos'?'item-combo':''}" style="background:${i.accent ? lighten(i.accent, 0.82) : (isStoreCat(i.cat) ? '#F2EEE6' : pastelBg(i.cat))}; border-left-color:${i.accent || (catColor(i.cat)==='transparent' ? 'var(--line)' : catColor(i.cat))};">
-      ${i.featured ? `<div class="item-heading"><div class="featured-ribbon">${i.featuredIcon || (i.cat==='Bebida del Mes'?'☕':'\u{1F43E}')} ${i.featuredTag||'Destacado'}</div>${priceHtml}</div>` : ''}
-      ${i.comingSoon ? `<div class="coming-soon-status">✦ ${badgeText}</div>` : ''}
+    <div id="menu-group-${i.__group || i.id}" class="item ${i.featured?'item-featured':''} ${i.cat==='Combos'?'item-combo':''} ${i.soldOut?'item-sold-out':''} ${(i.__isGroup ? i.__variants.every(v=>v.soldOut) : i.soldOut)?'item-sold-out-last':''}">
       <div class="item-top">
-        ${(() => { const currentImg = (i.imgScoop && scoop === 'si') ? i.imgScoop : i.img; if (!currentImg) return ''; const image = `<img class="item-thumb" role="button" tabindex="0" aria-label="Ampliar foto de ${escapeHtml(i.name)}" id="thumb-${i.id}" src="${escapeHtml(currentImg)}" alt="${escapeHtml(i.name)}" loading="lazy" decoding="async">`; return i.id === 'funbite' ? `<span class="funbite-photo">${image}</span>` : image; })()}
+        ${(() => {
+          const currentImg = (i.imgScoop && scoop === 'si') ? i.imgScoop : i.img;
+          if (!currentImg) return '';
+          const cutout = currentImg.startsWith('recortes/');
+          const image = `<img class="item-thumb ${cutout?'item-cutout':'item-photo'}" role="button" tabindex="0" aria-label="Ampliar foto de ${escapeHtml(i.name)}" id="thumb-${i.id}" src="${escapeHtml(currentImg)}" alt="${escapeHtml(i.name)}" ${cutout?'width="440" height="440"':''} loading="lazy" decoding="async">`;
+          return i.id === 'funbite' ? `<span class="funbite-photo">${image}</span>` : image;
+        })()}
         <div class="item-info">
+          ${i.featured ? `<div class="item-heading"><div class="featured-ribbon">${i.featuredIcon || (i.cat==='Bebida del Mes'?'☕':'\u{1F43E}')} <span>${i.featuredTag||'Destacado'}</span></div></div>` : ''}
+          ${i.comingSoon ? `<div class="coming-soon-status">✦ ${badgeText}</div>` : ''}
           <div class="item-title-row">
-            <div class="item-name-badge">${i.__isGroup ? GROUP_NAMES[i.__group] : i.name}</div>
-            ${!i.featured ? priceHtml : ''}
+            <h3 class="item-name-badge">${productHeading}</h3>
+            ${priceHtml}
           </div>
           ${i.classic ? `<span class="classic-tag ${i.classicTheme==='fresh'?'classic-tag-fresh':''}">${i.classic}</span>` : ''}
-          ${variantSelect}
         </div>
-        ${i.desc ? `<div class="item-desc">${i.desc}</div>` : ''}
-        ${i.processTag ? `<div class="process-tag">${i.processTag}</div>` : ''}
       </div>
+      ${i.desc ? `<div class="item-desc">${i.desc}</div>` : ''}
+      ${i.processTag ? `<div class="process-tag">${i.processTag}</div>` : ''}
+      ${variantSelect}
       ${i.soldOut ? `<div class="item-price ${badgeClass} availability-label">${badgeText}</div>` : ''}
       ${i.promoNote ? `<div class="promo-note">${i.promoNote}</div>` : ''}
       ${badgeText ? `
@@ -753,33 +725,32 @@ function renderMenu(){
       ${i.cat === 'Snack Dulce' && i.soldOut ? `<button type="button" class="sweet-request" onclick="requestSweetReturn('${i.id}', this)">${sweetReturnLabel(i.id)}</button><p class="sweet-request-status" role="status"></p>` : ''}` : `
       <div class="item-controls">
         <div class="stepper">
-          <button onclick="changeQty('${i.id}', -1)">–</button>
+          <button type="button" aria-label="Restar una unidad" onclick="changeQty('${i.id}', -1)">–</button>
           <div class="qty" id="qty-${i.id}">${qty}</div>
-          <button class="${closedNow?'blocked-add':''}" onclick="changeQty('${i.id}', 1)" aria-label="${closedNow && i.days?itemDayNotice(i):(closedNow?'Ver horarios de atención':'Agregar al pedido')}">+</button>
+          <button type="button" class="${closedNow?'blocked-add':''}" onclick="changeQty('${i.id}', 1)" aria-label="${closedNow && i.days?itemDayNotice(i):(closedNow?'Ver horarios de atención':'Agregar al pedido')}">+</button>
         </div>
         <button class="note-toggle ${note?'has-note':''}" id="notebtn-${i.id}" onclick="toggleNote('${i.id}')">${note ? '✎ '+escapeHtml(truncate(note)) : '+ nota'}</button>
       </div>
       ${i.milk ? `
-      <select class="milk-select" id="milk-${i.id}" onchange="closeTouchSelector(this); setMilk('${i.id}', this.value)">
+      <select class="milk-select" aria-label="Leche" id="milk-${i.id}" onchange="closeTouchSelector(this); setMilk('${i.id}', this.value)">
         <option value="" ${milk===''?'selected':''}>Leche deslactosada</option>
         <option value="almendra" ${milk==='almendra'?'selected':''}>+ Leche vegetal de almendras, casera (+$0.50)</option>
       </select>` : ''}
       ${i.scoop ? `
-      <select class="milk-select" id="scoop-${i.id}" onchange="closeTouchSelector(this); setScoop('${i.id}', this.value)">
+      <select class="milk-select" aria-label="Helado" id="scoop-${i.id}" onchange="closeTouchSelector(this); setScoop('${i.id}', this.value)">
         <option value="" ${scoop===''?'selected':''}>Sin bola de helado</option>
         <option value="si" ${scoop==='si'?'selected':''}>+ Bola de helado de vainilla Madagascar (+$0.75)</option>
       </select>` : ''}
       ${i.syrupOption ? `
-      <select class="milk-select syrup-select" id="syrup-${i.id}" style="${syrupSelectStyle(syrup)}" onchange="closeTouchSelector(this); setSyrup('${i.id}', this.value)">
-        <option value="" ${syrup===''?'selected':''}>Personaliza tu bebida con un toque de sabor (opcional)</option>
-        ${i.syrupOption.map(flavorKey => { const color = SYRUP_COLORS[flavorKey] || SYRUP_COLORS['']; return `<option value="${flavorKey}" style="background-color:${color};color:${textColorFor(color)}" ${syrup===flavorKey?'selected':''}>Toque de ${SYRUP_LABELS[flavorKey]} (+$0.50)</option>`; }).join('')}
+      <select class="milk-select syrup-select" aria-label="Sirope" id="syrup-${i.id}" onchange="closeTouchSelector(this); setSyrup('${i.id}', this.value)">
+        <option value="" ${syrup===''?'selected':''}>Toque de sabor (opcional)</option>
+        ${i.syrupOption.map(flavorKey => `<option value="${flavorKey}" ${syrup===flavorKey?'selected':''}>Toque de ${SYRUP_LABELS[flavorKey]} (+$0.50)</option>`).join('')}
       </select>` : ''}
-      <textarea class="note-input" id="note-${i.id}" rows="2" placeholder="Ej.: sin azúcar, con poco hielo, para llevar…" maxlength="500" oninput="saveNote('${i.id}', this.value)">${escapeHtml(note)}</textarea>`}
+      <textarea class="note-input" aria-label="Nota del producto" id="note-${i.id}" rows="2" placeholder="Ej.: sin azúcar, con poco hielo, para llevar…" maxlength="500" oninput="saveNote('${i.id}', this.value)">${escapeHtml(note)}</textarea>`}
     </div>`;
-  }).join('') + '</div>';
+  }).join('') + '</div></section>';
   initBannerSlider();
   initBannerVideos();
-  requestAnimationFrame(syncBannerScroll);
 }
 // El servidor confirma cada voto; los reintentos conservan la misma identidad.
 function sweetReturnLabel(id){
@@ -1368,10 +1339,10 @@ function renderCartList(){
     const extrasTotal = (unitPrice(id) - item.price) * c.qty;
     const modifierChips = [];
     if(item.milk) modifierChips.push(c.milk
-      ? `<span class="modifier-chip milk-chip milk-chip-${c.milk}">Leche vegetal (${c.milk === 'almendra' ? 'almendra' : 'avena'}) <strong>+$0.50</strong><button aria-label="Quitar leche vegetal" onclick="removeExtra('${id}','milk')">×</button></span>`
+      ? `<span class="modifier-chip milk-chip milk-chip-${c.milk}"><span>Leche vegetal (${c.milk === 'almendra' ? 'almendra' : 'avena'}) <strong>+$0.50</strong></span><button aria-label="Quitar leche vegetal" onclick="removeExtra('${id}','milk')">×</button></span>`
       : `<span class="modifier-chip milk-chip milk-chip-deslactosada">Leche deslactosada</span>`);
-    if(c.scoop) modifierChips.push(`<span class="modifier-chip">Bola de helado <strong>+$0.75</strong><button aria-label="Quitar bola de helado" onclick="removeExtra('${id}','scoop')">×</button></span>`);
-    if(c.syrup) modifierChips.push(`<span class="modifier-chip">Toque de ${SYRUP_LABELS[c.syrup]} <strong>+$0.50</strong><button aria-label="Quitar toque de sabor" onclick="removeExtra('${id}','syrup')">×</button></span>`);
+    if(c.scoop) modifierChips.push(`<span class="modifier-chip"><span>Bola de helado <strong>+$0.75</strong></span><button aria-label="Quitar bola de helado" onclick="removeExtra('${id}','scoop')">×</button></span>`);
+    if(c.syrup) modifierChips.push(`<span class="modifier-chip"><span>Toque de ${SYRUP_LABELS[c.syrup]} <strong>+$0.50</strong></span><button aria-label="Quitar toque de sabor" onclick="removeExtra('${id}','syrup')">×</button></span>`);
     if(item.strengthLevel) modifierChips.push(`<span class="modifier-chip">${STRENGTH_LABELS[item.strengthLevel]}</span>`);
     const priceHtml = extrasTotal > 0.001
       ? `<div class="price-breakdown"><div><span>Precio base</span><b>$${baseTotal.toFixed(2)}</b></div><div><span>Extras</span><b>+$${extrasTotal.toFixed(2)}</b></div></div><strong class="price-total">Total $${(baseTotal + extrasTotal).toFixed(2)}</strong>`
