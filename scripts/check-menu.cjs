@@ -25,7 +25,7 @@ async function fixture(options = {}) {
   const state = { config: { ...originalConfig, ordersApiUrl: baseURL.replace(/\/$/, '') }, failConfig: false, pageErrors: [], alerts: [] };
   if(options.pizzaStock !== undefined) state.config.ordersApiUrl = baseURL.replace(/\/$/, '');
   const context = await browser.newContext({
-    viewport: { width: 390, height: 844 }, locale: 'es-EC', timezoneId: 'America/Guayaquil',
+    viewport: { width: 390, height: 844 }, reducedMotion:'reduce', locale: 'es-EC', timezoneId: 'America/Guayaquil',
     serviceWorkers: 'block',
   });
   await context.addInitScript(({ time, draft }) => {
@@ -64,6 +64,7 @@ async function fixture(options = {}) {
     return route.continue();
   });
   const page = await context.newPage();
+  page.setDefaultTimeout(5500);
   page.on('pageerror', error => state.pageErrors.push(error.message));
   page.on('dialog', async dialog => {
     if (dialog.type() === 'confirm') await dialog.accept();
@@ -118,18 +119,13 @@ async function orderState(page) {
   }));
 }
 
-test('Todos los menús se muestran en móvil sin errores ni desbordamiento horizontal', () => useFixture(async ({ page }) => {
-  const categories = await page.evaluate(() => [...CATS]);
-  for (const category of categories) {
-    if (await page.evaluate(cat => [...document.querySelectorAll('.category-tile')].some(tile => tile.disabled && tile.textContent.includes(cat)), category)) {
-      await page.evaluate(category => selectCat(category), category);
-      assert.equal(await page.locator('.category-home-view').count(), 1);
-      continue;
-    }
-    await page.evaluate(category => selectCat(category), category);
-    assert.ok(await page.locator('#menu .item').count(), `Categoría vacía: ${category}`);
-    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `Desborde: ${category}`);
+test('La carta abre completa en móvil sin errores ni desbordamiento horizontal', () => useFixture(async ({ page }) => {
+  for (const category of await page.evaluate(() => visibleCats())) {
+    const rows = page.locator('#menu [data-category="' + category + '"]');
+    assert.ok(await rows.count(), 'Categoría vacía: ' + category);
   }
+  assert.equal(await page.locator('#filtros [aria-pressed=true]').textContent(),'Todo');
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
 }));
 
 test('Stock actual: Wachipapa, queso, pizza y mini pizza disponibles; otras opciones agotadas', () => useFixture(async ({ page }) => {
@@ -158,31 +154,28 @@ test('Stock actual: Wachipapa, queso, pizza y mini pizza disponibles; otras opci
   assert.deepEqual(result.drinks, [false, false]);
   assert.deepEqual(result.matchas, [false, false]);
   assert.deepEqual(Object.keys(result.restored), ['empanada-queso', 'mini-clowder-pizza-halloween']);
-  await page.evaluate(() => selectCat('Snack Sal'));
-  assert.equal(await page.locator('#menu-group-empanada .variant-select').inputValue(), 'empanada-queso');
+  await page.evaluate(() => openProduct('empanada-queso'));
+  assert.equal(await page.locator('#menu-group-empanada [data-option=variante][aria-pressed=true]').getAttribute('data-value'), 'empanada-queso');
   assert.doesNotMatch(await page.locator('#menu').textContent(), /Últimas 4 empanadas de pollo/);
-  assert.equal(await page.locator('#qty-empanada-capresse').count(), 0);
+  assert.equal(await page.locator('[data-value=empanada-capresse]').isDisabled(),true);
   assert.deepEqual(await page.evaluate(() => MENU.filter(item => item.group === 'empanada' && isItemOrderable(item)).map(item => item.id)), ['empanada-queso', 'empanada-pizza']);
   assert.equal(await page.evaluate(() => MENU.find(item => item.id === 'empanada-capresse').price), 1.8);
   assert.equal(await page.evaluate(() => MENU.find(item => item.id === 'empanada-pizza').price), 2.4);
   assert.equal(await page.evaluate(() => isItemOrderable(MENU.find(item => item.id === 'empanada-pizza'))), true);
   assert.equal(await page.evaluate(() => MENU.find(item => item.id === 'empanada-pizza').img === MENU.find(item => item.id === 'empanada-pollo').img), true);
-  await page.evaluate(() => { groupView.empanada = 'empanada-pollo'; renderMenu(); });
-  assert.equal(await page.locator('#qty-empanada-pollo').count(), 0);
+  assert.equal(await page.locator('[data-value=empanada-pollo]').isDisabled(),true);
   assert.match(await page.locator('#menu-group-empanada').textContent(), /Vuelve pronto/);
-  assert.equal(await page.locator('#menu-group-mini-clowder-pizza-halloween #qty-mini-clowder-pizza-halloween').count(), 1);
-  assert.equal(await page.locator('#menu-group-clowder-pizza, .cat-banner-slide img[src="assets/clowder-pizza-banner-octubre.jpeg"]').count(), 0);
-  assert.equal(await page.locator('.cat-banner-slide img[src="banners/empanadas-octubre.jpeg"], .cat-banner-slide img[src="banners/snack-papas.jpg"]').count(), 0);
-  await page.evaluate(() => selectCat('Bebidas Frías'));
+  assert.equal(await page.locator('#menu-group-mini-clowder-pizza-halloween .fila-mas').count(), 1);
+  assert.equal(await page.locator('#menu-group-clowder-pizza, .ficha-foto img[src="assets/clowder-pizza-banner-octubre.jpeg"]').count(), 0);
+  assert.equal(await page.locator('.ficha-foto img[src="banners/empanadas-octubre.jpeg"], .ficha-foto img[src="banners/snack-papas.jpg"]').count(), 0);
   for (const id of ['berrybloom', 'blue-lemon']) {
     assert.match(await page.locator(`#menu-group-${id}`).textContent(), /Vuelve pronto/);
-    assert.equal(await page.locator(`#qty-${id}`).count(), 0);
+    assert.equal(await page.locator(`#menu-group-${id} .fila-mas`).count(), 0);
   }
-  assert.equal(await page.locator('#menu-group-jacks-o-lantern, .cat-banner-slide img[src="assets/jacks-o-lantern.jpeg"], .cat-banner-slide img[src="banners/bf-banner-02.jpg"]').count(), 0);
+  assert.equal(await page.locator('#menu-group-jacks-o-lantern, .ficha-foto img[src="assets/jacks-o-lantern.jpeg"], .ficha-foto img[src="banners/bf-banner-02.jpg"]').count(), 0);
 }, {time:'2026-11-07T20:00:00-05:00'}));
 
 test('Snack Dulce: los productos pausados siguen bloqueados y el nuevo cupcake se puede pedir', () => useFixture(async ({page}) => {
-  await page.evaluate(() => selectCat('Snack Dulce'));
   const result = await page.evaluate(() => {
     const sweets = MENU.filter(item => item.cat === 'Snack Dulce' && item.id !== 'cupcake-chocolate-blanco');
     for(const item of sweets) changeQty(item.id,1);
@@ -205,40 +198,34 @@ test('Dulces: solicitudes confirmadas, reintentos y votos sin duplicados', () =>
     if(visitor)assert.equal(data.visitor,visitor);visitor=data.visitor;
     return route.fulfill({status:fail?503:200,contentType:'application/json',body:JSON.stringify(fail?{error:'offline'}:{ok:true})});
   });
-  await page.evaluate(()=>selectCat('Snack Dulce'));
+  await page.evaluate(()=>document.getElementById('vuelvePronto').open=true);
   const card=page.locator('#menu-group-galleta'),button=card.locator('.sweet-request');
   await button.click();await card.getByRole('status').filter({hasText:'No pudimos'}).waitFor();
   fail=false;await button.click();await card.getByRole('status').filter({hasText:'¡Anotado!'}).waitFor();
   await button.click();assert.equal(hits,2);
-  await page.reload();await page.evaluate(()=>selectCat('Snack Dulce'));
+  await page.reload();await page.evaluate(()=>document.getElementById('vuelvePronto').open=true);
   assert.match(await page.locator('#menu-group-galleta .sweet-request').textContent(),/Ya pediste/);
   assert.equal(await page.locator('#menu-group-cupcake-chocolate-blanco .sweet-request').count(),0);
-  await page.evaluate(()=>selectCat('Snack Sal'));assert.equal(await page.locator('.sweet-request').count(),0);
+  assert.equal(await page.locator('[data-category="Snack Sal"] .sweet-request').count(),0);
   assert.equal(await page.locator('#introSplash').count(),0);
   assert.equal(await page.locator('body.halloween-season').count(),0);
-  await page.evaluate(()=>selectCat('Snack Dulce'));
-  await page.screenshot({path:'/tmp/clowder-vuelve-pronto-mobile.png',fullPage:true});
+  await page.evaluate(()=>document.getElementById('vuelvePronto').open=true);
 }, {time:'2026-11-02T20:00:00-05:00'}));
 
-test('Cupcakes: banner completo en inicio, foto de producto y pedido', () => useFixture(async ({page}) => {
-  assert.equal(await page.locator('.halloween-promo').count(), 0);
-  await page.evaluate(()=>{document.getElementById('introSkip')?.click();document.getElementById('introSplash')?.remove();});
-  const banner=page.locator('.cupcake-promo img');
-  assert.equal(await banner.getAttribute('src'), 'banners/cupcakes-alerta-antojo.jpeg');
-  await banner.evaluate(img=>img.decode());
-  await page.screenshot({path:'/tmp/clowder-cupcakes-home-mobile.png',fullPage:true});
+test('Cupcakes: fila en la carta, recorte, foto de producto y pedido', () => useFixture(async ({page}) => {
+  assert.equal(await page.locator('.cupcake-promo, .halloween-promo').count(), 0);
+  const fila=page.locator('#menu-group-cupcake-chocolate-blanco');
+  assert.equal(await fila.count(),1);
+  await fila.locator('.fila-foto').click();
+  assert.equal(await fila.locator('.ficha-foto img').getAttribute('src'), 'recortes/cupcake.webp');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-  await page.locator('.cupcake-promo-cta').click();
-  await page.locator('#menu-group-cupcake-chocolate-blanco').waitFor({state:'visible'});
-  assert.equal(await page.locator('#menu-group-cupcake-chocolate-blanco').count(),1);
   const item=await page.evaluate(()=>MENU.find(i=>i.id==='cupcake-chocolate-blanco'));
   assert.equal(item.img,'assets/cupcakes-chocolate-blanco.jpeg');
   assert.equal(item.price,2.75);
   assert.match(item.desc,/72%/);
   assert.match(item.desc,/ganache de chocolate blanco/);
   assert.equal(await page.evaluate(()=>isItemOrderable(MENU.find(i=>i.id==='cupcake-chocolate-blanco'))),true);
-  await page.locator('#menu-group-cupcake-chocolate-blanco img').evaluate(img=>img.decode());
-  await page.screenshot({path:'/tmp/clowder-cupcakes-product-mobile.png',fullPage:true});
+  await page.locator('#menu-group-cupcake-chocolate-blanco .ficha-foto img').evaluate(img=>img.decode());
   await page.setViewportSize({width:1440,height:1000});
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   let payload;
@@ -250,11 +237,13 @@ test('Cupcakes: banner completo en inicio, foto de producto y pedido', () => use
 }, {time:'2026-11-01T20:00:00-05:00'}));
 
 test('Cambiar el sabor de empanada conserva el orden de las tarjetas', () => useFixture(async ({ page }) => {
-  await page.evaluate(() => selectCat('Snack Sal'));
+  await page.evaluate(() => openProduct('empanada-queso'));
   const cardOrder = () => page.locator('#menu .item').evaluateAll(cards => cards.map(card => card.id));
   const initialOrder = await cardOrder();
   for(const flavor of ['pizza', 'pollo', 'queso', 'capresse']) {
-    await page.locator('#menu-group-empanada .variant-select').selectOption(`empanada-${flavor}`);
+    const button = page.locator(`#menu-group-empanada [data-value="empanada-${flavor}"]`);
+    if(['pollo','capresse'].includes(flavor)) assert.equal(await button.isDisabled(),true);
+    else await button.click();
     assert.deepEqual(await cardOrder(), initialOrder, `El sabor ${flavor} movió la tarjeta`);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
   }
@@ -280,8 +269,7 @@ test('Chocolate disponible y opciones de avellana retiradas', () => useFixture(a
   assert.equal(result.restored.catpuccino.syrup, '');
   assert.equal(result.selected, '');
   for (const category of ['Bebidas Calientes', 'Bebidas Frías']) {
-    await page.evaluate(category => selectCat(category), category);
-    assert.doesNotMatch(await page.locator('#menu').textContent(), /avellana|hazelnut/i);
+    assert.doesNotMatch((await page.locator('#menu [data-category="' + category + '"]').allTextContents()).join(' '), /avellana|hazelnut/i);
   }
 }));
 
@@ -303,59 +291,39 @@ test('Pago exacto funciona con 3 × $4.90 y rechaza efectivo insuficiente o frac
   assert.match(decodeURIComponent(state.destinations.at(-1).url), /14\.70/);
 }));
 
-test('Video del banner: reproduce en silencio, pausa fuera de pantalla y respeta una pausa manual', () => useFixture(async ({ page }) => {
-  await page.setViewportSize({ width:1280, height:900 });
+test('Las promociones de categoría se conservan sin crear vídeos, fotos ni controles del carrusel', () => useFixture(async ({page}) => {
   await page.evaluate(() => {
-    // Dos banners conocidos aíslan la reproducción del catálogo de temporada.
     const clip = CAT_BANNERS['Snack Sal'].find(b => b.video);
-    CAT_BANNERS['Snack Sal'] = [{ ...clip, hidden:false }, { img:'banners/ss-banner-01.jpg', alt:'Empanada' }];
-    selectCat('Snack Sal');
+    if(!clip) throw new Error('Falta la referencia del vídeo anterior');
+    CAT_BANNERS['Snack Sal'] = [{...clip,hidden:false},{img:'banners/ss-banner-01.jpg',alt:'Empanada'}];
+    renderMenu();
   });
-  const video = page.locator('.cat-banner video');
-  await video.scrollIntoViewIfNeeded();
-  await page.waitForFunction(() => {
-    const video = document.querySelector('.cat-banner video');
-    return video && !video.paused && video.currentTime > 0;
-  });
-  assert.deepEqual(await video.evaluate(video => [video.muted, video.loop, video.playsInline, video.controls]), [true, true, true, true]);
-  await page.locator('.cat-banner-arrow[data-step="1"]').click();
-  await page.waitForFunction(() => document.querySelector('.cat-banner video').paused);
-  await page.locator('.cat-banner-arrow[data-step="-1"]').click();
-  await page.waitForFunction(() => !document.querySelector('.cat-banner video').paused);
-  await video.evaluate(video => video.pause());
-  await page.locator('.cat-banner-arrow[data-step="1"]').click();
-  await page.waitForFunction(() => document.querySelector('.cat-banner-dot[aria-current="true"]').getAttribute('aria-label') === 'Ver promoción 2');
-  await page.locator('.cat-banner-arrow[data-step="-1"]').click();
-  await page.waitForFunction(() => document.querySelector('.cat-banner-dot[aria-current="true"]').getAttribute('aria-label') === 'Ver promoción 1');
-  assert.equal(await video.evaluate(video => video.paused), true);
+  await page.locator('#filtros [data-filter=comer]').click();
+  assert.equal(await page.locator('.cat-banner, #menu video, img[src*="ss-banner-01"]').count(),0);
+  assert.ok(await page.locator('#menu-group-empanada').isVisible());
 }));
 
-test('Video con movimiento reducido no arranca automáticamente', () => useFixture(async ({ page }) => {
-  await page.emulateMedia({ reducedMotion:'reduce' });
-  await page.evaluate(() => {
-    // Dos banners conocidos aíslan la reproducción del catálogo de temporada.
-    const clip = CAT_BANNERS['Snack Sal'].find(b => b.video);
-    CAT_BANNERS['Snack Sal'] = [{ ...clip, hidden:false }, { img:'banners/ss-banner-01.jpg', alt:'Empanada' }];
-    selectCat('Snack Sal');
-  });
-  const video = page.locator('.cat-banner video');
-  await video.scrollIntoViewIfNeeded();
-  await page.waitForFunction(() => document.querySelector('.cat-banner video').readyState >= 2);
-  assert.equal(await video.evaluate(video => video.paused), true);
-  assert.equal(await video.evaluate(video => video.controls), true);
+test('El movimiento reducido bloquea las animaciones, permite activarlas y recuerda el ajuste', () => useFixture(async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const boton = page.getByRole('button',{name:'Activar movimiento'});
+  await boton.waitFor();
+  assert.equal(await page.evaluate(() => document.getAnimations().length),0);
+  await boton.click();
+  assert.equal(await page.evaluate(() => localStorage.getItem('clowder_movimiento')),'1');
+  await page.reload();
+  await page.getByRole('button',{name:'Quitar movimiento'}).click();
+  await page.reload();
+  await page.getByRole('button',{name:'Activar movimiento'}).waitFor();
+  assert.equal(await page.evaluate(() => document.getAnimations().length),0);
 }));
 
-test('Si falla el video se conserva su foto y el resto del carrusel', () => useFixture(async ({ page }) => {
-  await page.route('**/banners/snack-papas.mp4', route => route.abort());
-  await page.evaluate(() => {
-    // Dos banners conocidos aíslan la reproducción del catálogo de temporada.
-    const clip = CAT_BANNERS['Snack Sal'].find(b => b.video);
-    CAT_BANNERS['Snack Sal'] = [{ ...clip, hidden:false }, { img:'banners/ss-banner-01.jpg', alt:'Empanada' }];
-    selectCat('Snack Sal');
-  });
-  await page.locator('.cat-banner img[src$="/banners/snack-papas-poster.jpg"]').waitFor();
-  assert.equal(await page.locator('.cat-banner video').count(), 0);
-  assert.equal(await page.locator('.cat-banner-slide').count(), 2);
+test('Un recurso retirado del carrusel no se solicita y su fila de comida sigue visible', () => useFixture(async ({page}) => {
+  let solicitudes = 0;
+  await page.route('**/banners/snack-papas*', route => { solicitudes++; return route.abort(); });
+  await page.locator('#filtros [data-filter=comer]').click();
+  await page.locator('#menu-group-papas-fritas .fila-foto').click();
+  assert.equal(await page.locator('#menu-group-papas-fritas .ficha-foto img').getAttribute('src'),'recortes/papas.webp');
+  assert.equal(solicitudes,0);
 }));
 
 test('Papas con presentación única: sin selector, sin tamaños en el pedido y sin variantes antiguas', () => useFixture(async ({ page }) => {
@@ -364,12 +332,13 @@ test('Papas con presentación única: sin selector, sin tamaños en el pedido y 
     MENU.filter(item => ['wachipapa', 'tocipapa'].includes(item.id)).forEach(item => item.soldOut = false);
     HIDDEN_ITEM_IDS.splice(HIDDEN_ITEM_IDS.indexOf('tocipapa'), 1);
   });
-  await page.evaluate(() => selectCat('Snack Sal'));
+  await page.evaluate(() => renderMenu());
   for (const [id, name, price] of [['tocipapa', 'Tocipapa', '$2.50'], ['wachipapa', 'Wachipapa', '$3.00']]) {
-    const card = page.locator('.item').filter({ has: page.locator('#qty-' + id) });
-    assert.equal(await card.locator('.variant-select').count(), 0);
-    assert.equal(await card.locator('.item-name-badge').textContent(), name);
-    assert.equal(await card.locator('.item-price').textContent(), price);
+    const card = page.locator('#menu-group-' + id);
+    await card.locator('.fila-nombre').click();
+    assert.equal(await card.locator('[data-option=variante]').count(), 0);
+    assert.equal(await card.locator('.fila-titulo').textContent(), name);
+    assert.equal(await card.locator('.fila-subtitulo b').textContent(), price);
   }
   const restored = await page.evaluate(() => sanitizeCart({
     'tocipapa': { qty: 1 }, 'wachipapa': { qty: 1 },
@@ -387,9 +356,8 @@ test('Papas con presentación única: sin selector, sin tamaños en el pedido y 
   assert.doesNotMatch(message, /Regular|Grande/);
 }));
 
-test('El menú abre en categorías y Strawberry vence al terminar el domingo 27 en Ecuador', () => useFixture(async ({ page }) => {
-  assert.equal(await page.evaluate(() => categoryHome), true);
-  await page.evaluate(() => selectCat('Bebidas Calientes'));
+test('La carta abre completa y Strawberry vence al terminar el domingo 27 en Ecuador', () => useFixture(async ({ page }) => {
+  assert.equal(await page.locator('#filtros [aria-pressed=true]').textContent(),'Todo');
   for (const [time, available] of [
     ['2026-09-19T04:59:59Z', false],
     ['2026-09-19T05:00:00Z', true],
@@ -399,10 +367,11 @@ test('El menú abre en categorías y Strawberry vence al terminar el domingo 27 
     const state = await page.evaluate(time => {
       window.__setTestTime(time);
       renderMenu();
+      openProduct('strawberry-catpuccino');
       const item = MENU.find(i => i.id === 'strawberry-catpuccino');
       return { orderable: isItemOrderable(item), price: item.price,
-        card: !!document.getElementById('qty-strawberry-catpuccino'),
-        banner: !!document.querySelector('.cat-banner-slide img[src="banners/bc-strawberry-catpuccino.jpeg"]'),
+        card: !!document.getElementById('menu-group-strawberry-catpuccino'),
+        banner: !!document.querySelector('.ficha-foto img[src="banners/bc-strawberry-catpuccino.jpeg"]'),
         restored: !!sanitizeCart({ 'strawberry-catpuccino': { qty: 1 } })['strawberry-catpuccino'] };
     }, time);
     assert.deepEqual(state, { orderable: available, price: 3, card: available, banner: available, restored: available });
@@ -416,7 +385,7 @@ test('El menú abre en categorías y Strawberry vence al terminar el domingo 27 
     refreshAvailability();
   });
   assert.equal(await page.evaluate(() => !!cart['strawberry-catpuccino']), false);
-  assert.equal(await page.locator('.cat-banner-slide img[src="banners/bc-strawberry-catpuccino.jpeg"]').count(), 0);
+  assert.equal(await page.locator('.ficha-foto img[src="banners/bc-strawberry-catpuccino.jpeg"]').count(), 0);
 }));
 
 test('Tocipapa y Wachipapa conservan los límites de cocina de lunes y domingo', () => useFixture(async ({ page }) => {
@@ -442,9 +411,9 @@ test('Un botón renderizado antes de abrir cocina permite pedir al llegar la hor
   await page.evaluate(() => {
     delete MENU.find(item => item.id === 'papas-fritas').soldOut;
     window.__setTestTime('2026-09-21T23:59:00Z');
-    selectCat('Snack Sal');
+    renderMenu();
   });
-  const plus = page.locator('#qty-papas-fritas').locator('..').locator('button').last();
+  const plus = page.locator('#menu-group-papas-fritas .fila-mas');
   await page.evaluate(() => window.__setTestTime('2026-09-22T00:00:00Z'));
   await plus.click();
   assert.equal((await orderState(page)).cart['papas-fritas']?.qty, 1);
@@ -452,7 +421,15 @@ test('Un botón renderizado antes de abrir cocina permite pedir al llegar la hor
 
 test('Abrir WhatsApp limpia el carrito; recargar conserva solo el historial y permite repetir con código nuevo', () => useFixture(async ({ page, ready }) => {
   await prepare(page, { mode: 'delivery' });
-  await page.evaluate(() => { cart = {}; setMilk('catpuccino', 'almendra'); setSyrup('catpuccino', 'vainilla-francesa'); changeQty('catpuccino', 1); saveNote('catpuccino', 'Poca espuma'); });
+  await page.evaluate(() => { cart = {}; closeCart(); });
+  await page.waitForFunction(() => !volviendo);
+  const ficha = page.locator('#menu-group-catpuccino');
+  await ficha.locator('.fila-nombre').click();
+  await ficha.locator('[data-value=almendra]').click();
+  await ficha.locator('[data-value=vainilla-francesa]').click();
+  await ficha.locator('textarea').fill('Poca espuma');
+  await ficha.locator('.agregar').click();
+  await page.locator('#cartbar').click();
   await page.evaluate(() => sendOrder());
   const before = await orderState(page);
   const history = await page.evaluate(() => orderHistory);
@@ -476,10 +453,8 @@ test('Abrir WhatsApp limpia el carrito; recargar conserva solo el historial y pe
   await page.evaluate(() => { document.getElementById('introSkip')?.click();document.getElementById('orderHistory').open=true;document.querySelector('#orderHistoryList details').open=true;document.getElementById('orderHistory').scrollIntoView(); });
   await page.waitForFunction(() => !document.getElementById('introSplash'));
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
-  await page.locator('#orderHistory').screenshot({path:'/tmp/clowder-historial-mobile.png'});
   await page.setViewportSize({width:1440,height:1000});
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
-  await page.locator('#orderHistory').screenshot({path:'/tmp/clowder-historial-desktop.png'});
 }));
 
 test('El envío lento mantiene el menú visible y abre WhatsApp en la misma pestaña', () => useFixture(async ({ page, context, state }) => {
@@ -629,54 +604,44 @@ test('Delivery exige manzana y villa enteras y permite direcciones válidas', ()
   assert.equal(await page.evaluate(() => !checkoutReady), false);
 }));
 
-test('Computadora: dos columnas, categorías accesibles y sin desbordamiento', () => useFixture(async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.evaluate(() => selectCat('Bebidas Calientes'));
-  assert.ok(await page.locator('#cats .cat-btn').count() > 1);
-  assert.equal(await page.locator('#menuBack').isVisible(), true);
+test('Computadora: tres columnas, filtros accesibles y sin desbordamiento', () => useFixture(async ({ page }) => {
+  await page.setViewportSize({ width:1440,height:1000 });
+  assert.ok(await page.getByRole('navigation',{name:'Filtrar por antojo'}).getByRole('button').count() > 1);
   const layout = await page.evaluate(() => {
-    const cards = [...document.querySelectorAll('.menu-products > .item')];
-    return { columns: getComputedStyle(document.querySelector('.menu-products')).gridTemplateColumns.split(' ').length,
-      overflow: document.documentElement.scrollWidth > innerWidth,
-      width: cards[0].getBoundingClientRect().width,
-      emojiFont: getComputedStyle(document.body).fontFamily };
+    const card = document.querySelector('#menu .item');
+    return {columns:getComputedStyle(document.querySelector('.carta-columnas')).gridTemplateColumns.split(' ').length,
+      overflow:document.documentElement.scrollWidth > innerWidth, width:card.getBoundingClientRect().width,
+      emojiFont:getComputedStyle(document.body).fontFamily};
   });
-  assert.equal(layout.columns, 2);
-  assert.equal(layout.overflow, false);
+  assert.equal(layout.columns,3);
+  assert.equal(layout.overflow,false);
   assert.ok(layout.width > 350);
-  assert.match(layout.emojiFont, /Apple Color Emoji/);
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.waitForFunction(() => document.documentElement.scrollWidth <= innerWidth);
-  assert.equal(await page.locator('.cats-wrap').isVisible(), false);
+  assert.match(layout.emojiFont,/Apple Color Emoji/);
 }));
 
-test('Navegación inferior y Atrás conservan el carrito', () => useFixture(async ({ page }) => {
-  await page.evaluate(() => selectCat('Bebidas Calientes'));
-  await page.evaluate(() => changeQty('catpuccino', 1));
-  await page.locator('#menuBack').click();
-  await page.waitForFunction(() => categoryHome);
-  assert.equal((await orderState(page)).cart.catpuccino.qty, 1);
-  await page.evaluate(() => selectCat('Bebidas Frías'));
-  await page.goBack();
-  await page.waitForFunction(() => categoryHome);
-  assert.equal((await orderState(page)).cart.catpuccino.qty, 1);
-  await page.goForward();
-  await page.waitForFunction(() => !categoryHome && activeCat === 'Bebidas Frías');
+test('Atrás cierra el pedido y la ficha, conserva el carrito y devuelve el foco', () => useFixture(async ({ page }) => {
+  const fila = page.locator('#menu-group-catpuccino');
+  await fila.locator('.fila-nombre').click();
+  await fila.locator('.agregar').click();
   await page.locator('#cartbar').click();
-  assert.equal(await page.locator('#overlay').evaluate(el => el.classList.contains('open')), true);
-  await page.evaluate(() => closeCart());
-  for(const width of [320,390,1440]) {
+  assert.equal(await page.locator('#overlay').isVisible(),true);
+  await page.goBack();
+  await page.locator('#overlay').waitFor({state:'hidden'});
+  assert.equal(await page.locator('#cartbar').evaluate(el=>el===document.activeElement),true);
+  assert.equal(await fila.locator('.ficha').isVisible(),true);
+  await page.goBack();
+  await fila.locator('.ficha').waitFor({state:'hidden'});
+  assert.equal((await orderState(page)).cart.catpuccino.qty,1);
+  for(const width of [320,390,1440]){
     await page.setViewportSize({width,height:844});
-    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
-    const boxes = await page.evaluate(() => ['menuBack','cartbar'].map(id => {const r=document.getElementById(id).getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom};}));
-    assert.ok(boxes[0].right <= boxes[1].left);
-    assert.ok(boxes.every(b => b.left >= 0 && b.right <= width && b.bottom <= 844));
+    const box = await page.locator('#cartbar').boundingBox();
+    assert.ok(box.x >= 0 && box.x + box.width <= width && box.y + box.height <= 844);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth+1));
   }
-  await page.setViewportSize({width:390,height:844});
 }));
 
 test('Confirmación pide datos solo al continuar y conserva validaciones', () => useFixture(async ({page}) => {
- await page.evaluate(()=>{selectCat('Bebidas Calientes');changeQty('catpuccino',1);openCart();});
+ await page.evaluate(()=>{changeQty('catpuccino',1);openCart();});
  assert.equal(await page.locator('#overlay .field-missing, #overlay .option-missing').count(),0);
  await page.locator('#sendBtn').click();
  assert.ok(await page.locator('#overlay .field-missing').count()>0);
@@ -688,12 +653,12 @@ test('Confirmación pide datos solo al continuar y conserva validaciones', () =>
  await page.evaluate(()=>setExactCash());await page.locator('#sendBtn').click();
  await page.waitForFunction(()=>window.__whatsappAttempts.length===1);
  assert.equal((await orderState(page)).destinations.length,1);
- await page.evaluate(()=>{startNewOrder();selectCat('Bebidas Calientes');changeQty('catpuccino',1);openCart();});
+ await page.evaluate(()=>{startNewOrder();changeQty('catpuccino',1);openCart();});
  assert.equal(await page.locator('#overlay .field-missing, #overlay .option-missing').count(),0);
 }));
 
 test('Transferencia sin banco, papelera y colores de leche', () => useFixture(async ({page}) => {
- await page.evaluate(()=>{selectCat('Bebidas Calientes');changeQty('catpuccino',1);document.getElementById('milk-moccatto').value='almendra';setMilk('moccatto','almendra');changeQty('moccatto',1);openCart();document.getElementById('customerName').value='Prueba';setMode('mesa');paymentBank='';setPay('transferencia');});
+ await page.evaluate(()=>{changeQty('catpuccino',1);setMilk('moccatto','almendra');changeQty('moccatto',1);openCart();document.getElementById('customerName').value='Prueba';setMode('mesa');paymentBank='';setPay('transferencia');});
  assert.equal(await page.locator('#paymentBank').count(),0);
  assert.equal(await page.locator('#bankField a').getAttribute('href'),'https://clowder.cafe/pagos/');
  assert.equal(await page.evaluate(()=>checkoutReady),true);
@@ -749,10 +714,8 @@ test('Halloween: mini de $3 independiente del lote agotado, bebidas y pedido cor
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
   await page.locator('#introSplash').waitFor({state:'detached'});
   await page.evaluate(async () => {await document.fonts.ready;await Promise.all(Array.from(document.querySelectorAll('#menu img')).map(img => img.decode().catch(() => {})));});
-  await page.screenshot({path:'/tmp/clowder-halloween-mini-mobile.png',fullPage:true});
   await page.setViewportSize({width:1440,height:1000});
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
-  await page.screenshot({path:'/tmp/clowder-halloween-mini-desktop.png',fullPage:true});
   let payload;
   page.on('request', request => { if(new URL(request.url()).pathname === '/api/orders') payload = request.postDataJSON(); });
   await prepare(page, {items:{'mini-clowder-pizza-halloween':2}});
@@ -767,8 +730,8 @@ test('Halloween: mini de $3 independiente del lote agotado, bebidas y pedido cor
 test('Tema negro fijo: mañana, tarde, noche y navegación de categorías', () => useFixture(async ({page}) => {
   for(const time of ['2026-10-31T08:00:00-05:00','2026-10-31T17:00:00-05:00','2026-10-31T23:00:00-05:00','2026-11-01T08:00:00-05:00']) {
     await page.evaluate(time => {window.__setTestTime(time);refreshAvailability();}, time);
-    for(const category of ['Snack Sal','Bebidas Frías','Bebida del Mes']) {
-      await page.evaluate(category => selectCat(category), category);
+    for(const category of ['comer','frio','dulce']) {
+      await page.locator('#filtros [data-filter="' + category + '"]').click();
       assert.equal(await page.evaluate(() => document.body.classList.contains('light-theme')), false);
       assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(0, 0, 0)');
       assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor), 'rgb(0, 0, 0)');
@@ -781,7 +744,7 @@ test('Mini pizza: permanece visible y conserva el carrito al terminar Halloween'
   assert.equal(await page.locator('#halloweenNotice').isVisible(), false);
   await page.evaluate(() => {window.__setTestTime('2026-10-31T05:00:00Z');refreshAvailability();});
   assert.equal(await page.locator('#halloweenNotice').isVisible(), true);
-  await page.evaluate(() => {selectCat('Snack Sal');changeQty('mini-clowder-pizza-halloween',1);window.__setTestTime('2026-11-01T04:59:59Z');refreshAvailability();});
+  await page.evaluate(() => {changeQty('mini-clowder-pizza-halloween',1);window.__setTestTime('2026-11-01T04:59:59Z');refreshAvailability();});
   assert.equal((await orderState(page)).cart['mini-clowder-pizza-halloween'].qty, 1);
   await page.evaluate(() => {window.__setTestTime('2026-11-01T05:00:00Z');refreshAvailability();});
   assert.equal(await page.locator('#halloweenNotice').isVisible(), false);
@@ -805,37 +768,37 @@ test('Mini pizza: permanece visible y conserva el carrito al terminar Halloween'
 test('Solo bebidas: oculta comida sin cambiar stock y limpia un borrador anterior', () => useFixture(async ({page}) => {
   assert.equal(await page.locator('#drinksOnlyNotice').isVisible(), true);
   assert.deepEqual(await page.evaluate(() => visibleCats()), ['Bebidas Frías', 'Bebida del Mes', 'Bebidas Calientes', 'Matcha']);
-  assert.equal(await page.locator('.category-tile').count(), 4);
+  assert.equal(await page.locator('#menu .item[data-category]').evaluateAll(rows =>
+    new Set(rows.map(row => row.dataset.category)).size),4);
   assert.doesNotMatch(await page.locator('#menu').textContent(), /Snack Dulce|Snack Sal|Empanada|oChips/);
   assert.deepEqual(Object.keys((await orderState(page)).cart), ['catpuccino']);
   assert.equal(await page.evaluate(() => MENU.find(i => i.id === 'empanada-queso').soldOut || false), false);
-  await page.evaluate(() => { selectCat('Snack Sal'); changeQty('empanada-queso', 1); });
-  assert.equal(await page.evaluate(() => categoryHome), true);
+  await page.evaluate(() => {  changeQty('empanada-queso', 1); });
+  assert.equal(await page.locator('#menu-group-empanada').count(),0);
   assert.equal((await orderState(page)).cart['empanada-queso'], undefined);
   assert.match(await page.locator('#hoursNotice').textContent(), /Halloween/);
   for(const category of ['Bebidas Frías', 'Bebida del Mes', 'Bebidas Calientes', 'Matcha']) {
-    await page.evaluate(category => selectCat(category), category);
+    assert.ok(await page.locator('#menu [data-category="' + category + '"]').count());
     assert.ok(await page.locator('#menu .item').count());
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
   }
-  await page.evaluate(() => { closeHours(); expandCats(false); document.getElementById('introSkip')?.click(); });
+  await page.evaluate(() => { closeHours(); elegirFiltro(''); document.getElementById('introSkip')?.click(); });
   await page.waitForFunction(() => !document.getElementById('introSplash'));
-  await page.screenshot({path:'/tmp/clowder-solo-bebidas-mobile.png', fullPage:true});
   await page.setViewportSize({width:1440,height:1000});
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
-  await page.screenshot({path:'/tmp/clowder-solo-bebidas-desktop.png', fullPage:true});
 }, {time:'2026-10-30T20:00:00-05:00', draft:{cart:{catpuccino:{qty:1}, 'empanada-queso':{qty:1}}, mode:'mesa'}}));
 
 test('Solo bebidas: empieza y termina a medianoche de Ecuador con la página abierta', () => useFixture(async ({page}) => {
   assert.equal(await page.locator('#drinksOnlyNotice').isVisible(), false);
-  await page.evaluate(() => {selectCat('Snack Sal'); changeQty('empanada-queso',1); window.__setTestTime('2026-10-30T05:00:00Z'); refreshAvailability();});
+  await page.evaluate(() => { changeQty('empanada-queso',1); window.__setTestTime('2026-10-30T05:00:00Z'); refreshAvailability();});
   assert.equal(await page.locator('#drinksOnlyNotice').isVisible(), true);
-  assert.equal(await page.evaluate(() => categoryHome), true);
-  assert.equal(await page.locator('.category-tile').count(), 4);
+  assert.equal(await page.locator('#menu-group-empanada').count(),0);
+  assert.equal(await page.locator('#menu .item[data-category]').evaluateAll(rows =>
+    new Set(rows.map(row => row.dataset.category)).size),4);
   assert.deepEqual((await orderState(page)).cart, {});
   await page.evaluate(() => {window.__setTestTime('2026-10-31T04:59:59Z');refreshAvailability();});
   assert.equal(await page.locator('#drinksOnlyNotice').isVisible(), true);
-  await page.evaluate(() => {window.__setTestTime('2026-10-31T05:00:00Z');refreshAvailability();selectCat('Snack Sal');changeQty('empanada-queso',1);});
+  await page.evaluate(() => {window.__setTestTime('2026-10-31T05:00:00Z');refreshAvailability();changeQty('empanada-queso',1);});
   assert.equal(await page.locator('#drinksOnlyNotice').isVisible(), false);
   assert.equal((await orderState(page)).cart['empanada-queso'].qty, 1);
   assert.equal(await page.evaluate(() => visibleCats().includes('Snack Dulce')), true);
@@ -931,7 +894,6 @@ test('WhatsApp en blanco: volver y recargar muestra el mismo pedido arriba sin r
   assert.deepEqual((await orderState(page)).cart,{});
   await page.waitForFunction(()=>!document.getElementById('introSplash'));
   await page.evaluate(()=>window.scrollTo(0,0));
-  await page.screenshot({path:'/tmp/clowder-recuperar-whatsapp.png',fullPage:false});
   await page.getByRole('button',{name:'Ya envié el mensaje',exact:true}).click();
   assert.equal(await page.locator('#whatsappRecovery').isVisible(),false);
   await page.reload({waitUntil:'domcontentloaded'});await ready();
@@ -1006,7 +968,6 @@ test('Mao Mao toma pedidos de los tres usuarios; el backoffice concentra cobros 
     assert.equal(await page.locator('#manual,#cashForm,#settlement').count(),3);
     await page.goto(new URL('maomao/',baseURL).href);await page.locator('#workspace').waitFor({state:'visible'});
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-    await page.screenshot({path:'/tmp/clowder-maomao-mobile.png',fullPage:true});
     await page.locator('#logout').click();await page.locator('#login').waitFor({state:'visible'});
     assert.equal(await page.evaluate(()=>sessionStorage.getItem('clowder_staff_session')),null);
   });
@@ -1015,7 +976,7 @@ test('Mao Mao toma pedidos de los tres usuarios; el backoffice concentra cobros 
 async function main() {
   if (process.env.MENU_TEST_BASE_URL) baseURL = process.env.MENU_TEST_BASE_URL;
   else {
-    const mime = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ttf': 'font/ttf' };
+    const mime = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.webp':'image/webp', '.jpeg':'image/jpeg', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ttf': 'font/ttf' };
     server = http.createServer((req, res) => {
       const requested = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
       const file = path.resolve(root, '.' + (requested.endsWith('/') ? requested + 'index.html' : requested));
@@ -1028,7 +989,7 @@ async function main() {
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
     baseURL = `http://127.0.0.1:${server.address().port}/`;
   }
-  browser = await chromium.launch({ headless: true, executablePath: process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' });
+  browser = await chromium.launch({ headless: true, executablePath: process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost'] });
   let failed = 0;
   for (const { name, run } of tests) {
     try { await run(); console.log(`PASS ${name}`); }

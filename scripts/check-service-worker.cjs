@@ -4,6 +4,14 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const source = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
+const indexSource = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const atributosIntegridad = [...indexSource.matchAll(/\s+integrity(?=\s|=|\/?>)/gi)].length;
+const referenciasHash = [...source.matchAll(/\b(?:integrity|hash\w*|sha[-_]?(?:1|224|256|384|512)|digest|subtle)\b|\b[\da-f]{40,128}\b/gi)].length;
+assert.deepEqual({ atributosIntegridad, referenciasHash }, { atributosIntegridad: 0, referenciasHash: 0 });
+console.log(`PASS index.html: ${atributosIntegridad} atributos integrity. sw.js: ${referenciasHash} referencias a hashes o integridad.`);
+const release = indexSource.match(/carta\.js\?v=([^"]+)/)[1];
+const cabecera = `/* Carta ${release} */`;
+const archivosVersionados = ['app.js', 'carta.js', 'styles.css'];
 const scope = 'https://example.test/Menu-pide/';
 const keyOf = request => typeof request === 'string' ? request : request.url;
 const html = text => new Response(text, { headers: { 'Content-Type': 'text/html' } });
@@ -30,14 +38,7 @@ function harness() {
         async match(key) { return store.get(keyOf(key))?.clone(); },
         async put(key, response) { store.set(keyOf(key), response.clone()); },
         async delete(key) { return store.delete(keyOf(key)); },
-        async keys() { return [...store.keys()].map(key => new Request(key)); },
-        async addAll(requests) {
-          for (const request of requests) {
-            const response = await network(request);
-            if (!response.ok) throw new Error('Precache failed');
-            store.set(request.url, response.clone());
-          }
-        }
+        async keys() { return [...store.keys()].map(key => new Request(key)); }
       };
     },
     async keys() { return [...stores.keys()]; },
@@ -55,6 +56,7 @@ function harness() {
   vm.runInNewContext(source, {
     self, caches, URL, Request, Response, AbortController, setTimeout, clearTimeout,
     async fetch(request, options) {
+      assert.ok(!request.integrity && !options?.integrity, 'las solicitudes del worker se hacen sin SRI');
       fetches.push({ url: request.url, options });
       return network(request, options);
     }
@@ -85,12 +87,31 @@ function harness() {
 
 (async () => {
   const sw = harness();
-  sw.setNetwork(async request => html(request.url));
+  const incomplete = harness();
+  incomplete.setNetwork(async () => html('old HTML'));
+  await assert.rejects(incomplete.lifecycle('install'), /Incomplete menu release/);
+  assert.equal(incomplete.self.skippedWaiting, undefined);
+  const respuestaInstalacion = request => {
+    if (request.url === scope + 'index.html') return html(indexSource);
+    const file = new URL(request.url).pathname.split('/').at(-1);
+    if (archivosVersionados.includes(file)) {
+      return asset(cabecera + '\n' + request.url, file.endsWith('.css') ? 'text/css' : 'text/javascript');
+    }
+    return html(request.url);
+  };
+  const mezclado = harness();
+  mezclado.setNetwork(async request => request.url.includes('app.js?')
+    ? asset('/* Carta anterior */', 'text/javascript') : respuestaInstalacion(request));
+  await assert.rejects(mezclado.lifecycle('install'), /Different menu release/);
+  assert.equal(mezclado.self.skippedWaiting, undefined);
+  assert.equal(mezclado.stores.size, 0);
+
+  sw.setNetwork(respuestaInstalacion);
   await sw.lifecycle('install');
   assert.equal(sw.self.skippedWaiting, true);
   const shellName = [...sw.stores.keys()].find(name => name.includes('shell-'));
   const shell = await sw.caches.open(shellName);
-  for (const file of ['index.html', 'app.js', 'contact-config.js', 'styles.css']) {
+  for (const file of ['index.html', 'contact-config.js', ...archivosVersionados.map(file => file + '?v=' + release)]) {
     assert.ok(await shell.match(scope + file), `${file} must be available offline`);
   }
 
@@ -109,6 +130,24 @@ function harness() {
   assert.ok(await legacy.match('https://example.test/Another-menu/index.html'));
   assert.ok(sw.stores.has('clowder-menu:/Another-menu/:shell-v20'));
   assert.equal(sw.stores.has('clowder-menu:/Menu-pide/:shell-v20'), false);
+
+  sw.setNetwork(async () => html('HTML de otra versión'));
+  const releaseIndex = await sw.request('./', {mode:'navigate'});
+  assert.equal(await releaseIndex.response.text(), indexSource, 'la navegación conserva el HTML de la instalación activa');
+  for (const file of archivosVersionados) {
+    const url = file + '?v=' + release;
+    const releaseAsset = await sw.request(url);
+    assert.equal(await releaseAsset.response.text(), cabecera + '\n' + scope + url);
+  }
+
+  const appURL = 'app.js?v=' + release;
+  const editado = cabecera + '\nconst precio = 3;';
+  sw.setNetwork(async () => asset(editado, 'text/javascript'));
+  assert.equal(await (await sw.request(appURL)).response.text(), editado);
+  sw.setNetwork(async () => asset('/* Carta nueva */', 'text/javascript'));
+  assert.equal(await (await sw.request(appURL)).response.text(), editado, 'un app.js de otro despliegue no reemplaza el catálogo');
+  sw.setNetwork(async () => { throw new Error('offline'); });
+  assert.equal(await (await sw.request(appURL)).response.text(), editado, 'se conserva el último catálogo válido sin conexión');
 
   sw.setNetwork(async () => json({ whatsappNumber: '593979864314' }));
   let result = await sw.request('menu-config.json');
@@ -166,5 +205,5 @@ function harness() {
   ]) {
     assert.equal((await sw.request(url, options)).handled, false, `must leave ${url} to the browser`);
   }
-  console.log('Service worker checks passed: update continuity, contact freshness, offline MIME safety, scope isolation, bounded asset cache.');
+  console.log('Service worker checks passed: update continuity, same-version catalog refresh, contact freshness, offline MIME safety, scope isolation, bounded asset cache.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

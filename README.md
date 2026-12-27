@@ -25,7 +25,11 @@ La versión actual revisa el contacto cada 60 segundos mientras está visible y 
 
 Esto funciona en páginas que ya cargaron este código. Una página antigua que siga abierta con código previo puede necesitar una actualización para recibirlo; publicar en GitHub no reemplaza inmediatamente el código que ya está ejecutándose en todos los teléfonos.
 
-Para habilitar un producto, quita `soldOut`; no agregues etiquetas «Disponible». Un producto que se puede comprar muestra su precio y controles habituales.
+## Cambiar precios, stock y productos
+
+Edita `MENU` en `app.js`. Cambia `price` para actualizar un precio, usa `soldOut:true` para marcar un producto agotado y quita esa propiedad para volver a habilitarlo. Los productos nuevos con un `id` único aparecen en la carta al recargar con conexión, si su categoría y horario los permiten.
+
+Para cambiar un precio basta editar `app.js` y recargar con conexión, también en un teléfono con el menú instalado. Lo mismo aplica al stock y a los productos nuevos. Conserva el comentario de versión al principio de `app.js` y deja las versiones actuales de los recursos y del service worker. Sin conexión se usa la última copia guardada y el borrador permanece en el dispositivo.
 
 ## Dónde editar el resto
 
@@ -35,6 +39,9 @@ Para habilitar un producto, quita `soldOut`; no agregues etiquetas «Disponible�
 | Ocultar productos o categorías | `HIDDEN_ITEM_IDS` y `HIDDEN_CATS` en `app.js`. |
 | Disponibilidad y horarios | Busca `KITCHEN_HOURS_ITEM_IDS`, `FULL_MENU_ORDERING_ENABLED`, `ALWAYS_OPEN_CATS`, `ALWAYS_OPEN_GROUPS`, `isMenuOpenNow` e `isDeliveryAvailableNow` en `app.js`. Si cambias horarios, actualiza también los textos visibles en `index.html`. |
 | Banners | `CAT_BANNERS` en `app.js` y archivos de `banners/`. |
+| Nombres cortos de las filas | `NOMBRES_CORTOS` en `carta.js`, por `id`. La ficha y el pedido muestran el nombre real. |
+| Rótulos cortos de variantes en la ficha | `ROTULOS_VARIANTES` en `carta.js`, por `id`. El nombre accesible y los datos del pedido conservan el texto completo. |
+| Filtros por antojo | `ETIQUETAS_CARTA` en `carta.js`, por `id`; los productos nuevos toman las etiquetas de `ETIQUETAS_CATEGORIA` por defecto. «Hasta $3» se calcula con el precio base. |
 | Colores, tamaños y apariencia | `styles.css`. |
 | Estructura, textos y ventanas informativas | `index.html`. |
 | Imágenes | `assets/`, `miniaturas/` y `banners/`; usa rutas relativas, sin `/` inicial, para GitHub Pages. |

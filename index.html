@@ -2,8 +2,16 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script>if('scrollRestoration' in history) history.scrollRestoration='manual';</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+if('scrollRestoration' in history) history.scrollRestoration='manual';
+function recuperarCarta(){
+  const mostrar = () => { document.getElementById('cartaActualizacion').hidden = false; };
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mostrar, {once:true});
+  else mostrar();
+  if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js', {scope:'./',updateViaCache:'none'}).catch(() => {});
+}
+</script>
 <title>Clowder Coffee House - Pedidos</title>
 <meta name="description" content="Pide desde aquí y te llega directo a nuestro WhatsApp. Café, snacks y la bebida del mes.">
 <meta name="theme-color" content="#000000">
@@ -11,7 +19,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Clowder Coffee House - Pedidos">
-<link rel="manifest" href="manifest.webmanifest?v=9">
+<link rel="manifest" href="manifest.webmanifest?v=20261227-ajustes">
 <link rel="apple-touch-icon" sizes="192x192" href="icons/clowder-icon-192-v9.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Clowder Coffee House · Arma tu pedido">
@@ -28,43 +36,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&amp;display=swap" rel="stylesheet">
 <link rel="preload" href="fuentes/Doughie.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="./styles.css?v=20261225-evento">
-<link rel="stylesheet" href="./order-ticket.css?v=20261225-evento">
+<link rel="stylesheet" href="./styles.css?v=20261227-ajustes" onerror="recuperarCarta()">
+<link rel="stylesheet" href="./order-ticket.css?v=20261227-ajustes">
 </head>
 <body>
-<div class="sticky-top">
-<header>
-  <div class="header-actions">
-  <div class="header-primary-actions">
-  <button class="hours-toggle" id="hoursToggle" onclick="openHours()" aria-label="Horarios de atención">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 16 14"/></svg>
-  </button>
-  <button class="guide-toggle" id="guideToggle" onclick="openGuide()" aria-label="¿Cómo pido?">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 1.7-2.5 2-2.5 3.5"/><line x1="12" y1="16.5" x2="12" y2="16.5"/></svg>
-    ¿Cómo pido?
-  </button>
-  <button class="pay-toggle" id="payToggle" onclick="openPayments()" aria-label="Pagar por transferencia">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-    Transferencias
-  </button>
-  </div>
-  <div class="header-secondary-actions">
-  <span class="theme-toggle" id="themeToggle" role="img" aria-label="Clowder">
-    <img class="theme-cat-logo theme-cat-logo-dark-mode" width="128" height="128" decoding="async" src="recortes/marca-barra.webp" alt="">
-  </span>
-  </div>
-  </div>
-
-</header>
-<div class="compact-cat-title" id="compactCatTitle"></div>
-
-<div class="cats-wrap"><nav class="cats" id="cats" aria-label="Categorías del menú"></nav></div>
-<nav class="cats mobile-cats" id="mobileCats" aria-label="Categorías del menú"></nav>
-</div>
-
-<header class="home-brand">
-  <img class="logo" width="640" height="535" decoding="async" src="evento/logo.webp" alt="Clowder">
-  <h1 class="tag">Arma tu pedido</h1>
+<aside id="cartaActualizacion" class="drinks-only-notice" hidden role="status">
+  La carta se está actualizando. Vuelve a cargar para continuar con tu pedido guardado.
+  <button type="button" onclick="location.reload()">Volver a cargar</button>
+</aside>
+<header class="carta-cabecera">
+  <img width="640" height="535" decoding="async" src="evento/logo.webp" alt="Clowder">
+  <h1>¿Qué se te antoja?</h1>
 </header>
 
 <section id="whatsappRecovery" class="order-history order-recovery" hidden aria-labelledby="recoveryTitle">
@@ -87,9 +69,9 @@
   <p>🦇 Hoy, a partir de las 20h00, celebramos con bebidas y temática de Halloween.</p>
   <p><b>Mini Clowder Pizza · $3.00</b><br>Los mismos ingredientes de nuestra pizza, en versión mini y sin huevo.</p>
   <div class="halloween-notice-actions">
-    <button type="button" onclick="selectCat('Snack Sal')">🍕 Pedir mini pizza</button>
-    <button id="halloweenJacksButton" type="button" onclick="selectCat('Bebidas Frías')" hidden>🎃 Jacks O’ Lantern</button>
-    <button type="button" onclick="selectCat('Bebida del Mes')">☕ Pumpkin Spice Latte</button>
+    <button type="button" onclick="openProduct('mini-clowder-pizza-halloween')">🍕 Pedir mini pizza</button>
+    <button id="halloweenJacksButton" type="button" onclick="openProduct('jacks-o-lantern')" hidden>🎃 Jacks O’ Lantern</button>
+    <button type="button" onclick="openProduct('pumpkin-spice-latte')">☕ Pumpkin Spice Latte</button>
   </div>
 </aside>
 
@@ -105,7 +87,33 @@
   </form>
   <p id="birthdayGiftInstructions" hidden>Transfiere el valor elegido a una de nuestras cuentas y adjunta tu comprobante en WhatsApp. <a id="birthdayReceipt" data-whatsapp target="_blank" rel="noopener">Enviar comprobante</a>. Abrir WhatsApp no confirma el aporte.</p>
 </section>
-<main id="menu"></main>
+<nav id="filtros" aria-label="Filtrar por antojo"></nav>
+<main id="menu" aria-label="Carta">
+  <div class="carta-columnas">
+    <div id="carta-frias" class="carta-columna"></div>
+    <div id="carta-calientes" class="carta-columna"></div>
+    <div id="carta-comida" class="carta-columna">
+      <div id="carta-otros" class="carta-columna"></div>
+      <details id="vuelvePronto" hidden>
+        <summary>Vuelve pronto</summary>
+        <div id="carta-pausados" class="carta-columna"></div>
+      </details>
+<footer id="preview-footer" class="pie-carta">
+  <img src="evento/gato.webp" loading="lazy" decoding="async" width="640" height="634" alt="">
+  <nav aria-label="Información de Clowder">
+    <button id="hoursToggle" type="button" aria-haspopup="dialog" aria-controls="hoursOverlay" aria-expanded="false" onclick="openHours()">Horarios</button>
+    <button id="guideToggle" type="button" aria-haspopup="dialog" aria-controls="guideOverlay" aria-expanded="false" onclick="openGuide()">¿Cómo pido?</button>
+    <button id="payToggle" type="button" aria-haspopup="dialog" aria-controls="paymentsOverlay" aria-expanded="false" onclick="openPayments()">Transferencias</button>
+    <button id="installToggle" type="button" hidden onclick="installApp()">Instalar</button>
+    <a href="https://www.instagram.com/clowdercoffeehouse/" target="_blank" rel="noopener">Instagram</a>
+    <a href="https://share.forms.app/form/6a9ef996fdd4755e6a546004" target="_blank" rel="noopener noreferrer">Buzón</a>
+    <button id="aboutToggle" type="button" aria-haspopup="dialog" aria-controls="aboutApp" aria-expanded="false" onclick="openWindow('aboutApp')">Acerca de</button>
+    <button id="movimiento" type="button"></button>
+  </nav>
+</footer>
+    </div>
+  </div>
+</main>
 
 <details id="orderHistory" class="order-history" hidden>
   <summary>Mis pedidos anteriores</summary>
@@ -113,28 +121,9 @@
   <div id="orderHistoryList"></div>
 </details>
 
-<footer id="preview-footer" class="footer-mascot footer-compact">
-  <div class="footer-brand">
-    <img src="evento/gato.webp" loading="lazy" decoding="async" width="640" height="634" alt="Clowder Coffee House">
-    <button class="install-toggle" id="installToggle" onclick="installApp()" aria-label="Instalar Clowder">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
-      Instalar Clowder
-    </button>
-  </div>
-  <div class="footer-details">
-    <h2 class="footer-heading">Sigamos en contacto</h2><p class="footer-ig-cta">Descubre nuestras novedades o comparte una idea.</p>
-    <nav class="footer-links" aria-label="Comunidad Clowder">
-  <a class="footer-mascot-ig" href="https://www.instagram.com/clowdercoffeehouse/" target="_blank" rel="noopener" aria-label="Instagram de Clowder">
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="2.2"/><circle cx="17.4" cy="6.7" r="1.1" fill="currentColor"/></svg>
-    <span>Instagram<small>@clowdercoffeehouse</small></span><span class="footer-link-arrow" aria-hidden="true">↗︎</span>
-  </a>
-  <a class="footer-suggestion-link" href="https://share.forms.app/form/6a9ef996fdd4755e6a546004" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.5 9.3 9.3 0 0 1-4.2-1L3 20l1.5-4.4A8.1 8.1 0 0 1 3 11.5 8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5Z"/><path d="M8 11.5h8M12 7.5v8"/></svg><span>Buzón de sugerencias<small>Nos encantará leerte</small></span><span class="footer-link-arrow" aria-hidden="true">↗︎</span></a>
-    </nav>
-  </div>
-  <div class="footer-credit"><span>Clowder Coffee House <span aria-hidden="true">·</span> Café &amp; comunidad</span><span>Hecho por Rnnld (Ronald Guzmán Dávila) <button type="button" onclick="document.getElementById('aboutApp').showModal()">Acerca de esta app <span aria-hidden="true">↗︎</span></button></span></div>
-</footer>
+
 <dialog id="aboutApp" class="about-dialog" aria-labelledby="aboutAppTitle">
-  <div class="drawer-head"><h2 id="aboutAppTitle">Acerca de esta app</h2><button type="button" aria-label="Cerrar" onclick="document.getElementById('aboutApp').close()">✕</button></div>
+  <div class="drawer-head"><h2 id="aboutAppTitle">Acerca de esta app</h2><button type="button" aria-label="Cerrar" onclick="closeWindow('aboutApp')">✕</button></div>
   <p class="about-intro">Creada para que elegir tu café y armar tu pedido sea más fácil.</p>
   <div class="dev-card">
     <div class="dev-hook">¿Te gusta esta app?</div>
@@ -145,21 +134,15 @@
   <div class="footer-version">Clowder · v6</div>
 </dialog>
 
-<nav class="bottom-navigation" aria-label="Navegación del menú">
-  <button type="button" id="menuBack" class="menu-back" onclick="expandCats()" disabled><span aria-hidden="true">←</span> Volver al menú</button>
-<div class="cartbar" id="cartbar" role="button" tabindex="0" aria-label="Ver mi pedido">
-  <div class="left"><span class="count" id="cartCount">0</span> Mi pedido</div>
-  <div class="right"><span id="cartTotal">$0.00</span>
-    <svg class="cartbar-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-  </div>
-</div>
-</nav>
+<button type="button" class="cartbar" id="cartbar" aria-haspopup="dialog" aria-controls="overlay" aria-expanded="false">
+  <b id="cartCount">0</b><span>Mi pedido</span><strong id="cartTotal">$0.00</strong>
+</button>
 <div class="order-complete" id="orderComplete" role="status" aria-live="polite">Continúa en WhatsApp<br><small>Envía allí el mensaje para completar tu pedido. Tu carrito está limpio. Puedes recuperar el mensaje en Mis pedidos anteriores.</small></div>
 
-<div class="overlay" id="paymentsOverlay">
+<dialog class="overlay" id="paymentsOverlay" aria-labelledby="paymentsTitle">
   <div class="drawer">
     <div class="drawer-head">
-      <h2>Pagar por transferencia</h2>
+      <h2 id="paymentsTitle">Pagar por transferencia</h2>
       <button aria-label="Cerrar" onclick="closePayments()">✕</button>
     </div>
     <p class="modal-hint">Elige tu banco para ver el número de cuenta. Después de transferir, envía tu pedido igual por WhatsApp para que lo preparemos.</p>
@@ -173,78 +156,28 @@
       <button class="send-btn" id="copyAccountBtn" style="margin-top:14px;" onclick="copyAccountNumber()">Copiar número</button>
     </div>
   </div>
-</div>
+</dialog>
 
-<div class="overlay" id="guideOverlay">
+<dialog class="overlay" id="guideOverlay" aria-labelledby="guideTitle">
   <div class="drawer">
     <div class="drawer-head">
-      <h2>¿Cómo pido?</h2>
+      <h2 id="guideTitle">¿Cómo pido?</h2>
       <button aria-label="Cerrar" onclick="closeGuide()">✕</button>
     </div>
-    <div class="guide-subtitle">Es súper fácil, mira:</div>
-    <div class="guide-steps">
-      <div class="guide-step">
-        <span class="guide-num">1</span>
-        <div class="guide-mock">
-          <span class="mock-cats-row">
-            <span class="mock-bubble" style="background:var(--calientes)"></span>
-            <span class="mock-bubble" style="background:var(--frias)"></span>
-            <span class="mock-bubble" style="background:var(--matcha)"></span>
-          </span>
-        </div>
-        <div class="guide-caption">Toca una categoría</div>
-      </div>
-      <svg class="guide-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="4" x2="12" y2="20"/><polyline points="7 15 12 20 17 15"/></svg>
-      <div class="guide-step">
-        <span class="guide-num">2</span>
-        <div class="guide-mock">
-          <span class="mock-card">
-            <span class="mock-card-photo"></span>
-            <span class="mock-card-lines"><span></span><span></span></span>
-            <span class="mock-card-plus">+</span>
-          </span>
-        </div>
-        <div class="guide-caption">Toca el + en lo que quieras</div>
-      </div>
-      <svg class="guide-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="4" x2="12" y2="20"/><polyline points="7 15 12 20 17 15"/></svg>
-      <div class="guide-step">
-        <span class="guide-num">3</span>
-        <div class="guide-mock">
-          <span class="mock-cartbar">
-            <span class="mock-cartbar-count">2</span>
-            <span class="mock-cartbar-price">$8.50</span>
-          </span>
-        </div>
-        <div class="guide-caption">Abajo se arma tu carrito solo</div>
-      </div>
-      <svg class="guide-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="4" x2="12" y2="20"/><polyline points="7 15 12 20 17 15"/></svg>
-      <div class="guide-step">
-        <span class="guide-num">4</span>
-        <div class="guide-mock">
-          <span class="mock-input">Tu nombre</span>
-        </div>
-        <div class="guide-caption">Escribe tu nombre (¡no te olvides!)</div>
-      </div>
-      <svg class="guide-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="4" x2="12" y2="20"/><polyline points="7 15 12 20 17 15"/></svg>
-      <div class="guide-step">
-        <span class="guide-num">5</span>
-        <div class="guide-mock">
-          <span class="mock-whatsapp">
-            <svg viewBox="0 0 24 24" fill="white"><path d="M12 2C6.5 2 2 6.5 2 12c0 1.8.5 3.5 1.3 5L2 22l5.2-1.4c1.4.8 3.1 1.2 4.8 1.2 5.5 0 10-4.5 10-10S17.5 2 12 2zm5.6 14.2c-.2.7-1.4 1.3-2 1.4-.5.1-1.1.1-1.8-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5.1-4.5-.1-.2-1.2-1.6-1.2-3.1s.8-2.2 1.1-2.5c.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5.2.5.7 1.8.8 1.9.1.2.1.3 0 .5-.1.2-.2.3-.3.5-.2.2-.3.3-.5.5-.2.2-.3.4-.1.7.2.3.9 1.4 1.9 2.3 1.3 1.2 2.4 1.5 2.7 1.7.3.2.5.1.7-.1.2-.2.8-.9 1-1.2.2-.3.4-.2.7-.1.3.1 1.7.8 2 1 .3.1.5.2.6.3.1.2.1.8-.1 1.5z"/></svg>
-          </span>
-        </div>
-        <div class="guide-caption">Toca enviar</div>
-        <div class="guide-subcaption">Se manda solo, no toques nada más en WhatsApp</div>
-      </div>
-    </div>
+    <ol class="guide-steps">
+      <li>Elige un filtro o recorre la carta completa.</li>
+      <li>Toca el nombre o la foto para elegir opciones, escribir una nota y agregar. El signo + agrega una unidad con las opciones elegidas.</li>
+      <li>Abre Mi pedido, escribe tu nombre y elige cómo recibirás el pedido y cómo pagarás.</li>
+      <li>Toca Continuar en WhatsApp y envía el mensaje desde allí.</li>
+    </ol>
     <button class="send-btn" onclick="closeGuide()">¡Ya entendí!</button>
   </div>
-</div>
+</dialog>
 
-<div class="overlay" id="bigOrderOverlay">
+<dialog class="overlay" id="bigOrderOverlay" aria-labelledby="bigOrderTitle">
   <div class="drawer">
     <div class="drawer-head">
-      <h2>¿Pedido grande?</h2>
+      <h2 id="bigOrderTitle">¿Pedido grande?</h2>
       <button aria-label="Cerrar" onclick="closeBigOrder()">✕</button>
     </div>
     <div class="bigorder-body">
@@ -254,9 +187,9 @@
     </div>
     <button class="send-btn" onclick="closeBigOrder()">Seguir con mi pedido</button>
   </div>
-</div>
+</dialog>
 
-<div class="overlay" id="hoursOverlay">
+<dialog class="overlay" id="hoursOverlay" aria-labelledby="hoursTitle">
   <div class="drawer">
     <div class="drawer-head">
       <h2 id="hoursTitle">Horarios de atención</h2>
@@ -280,12 +213,12 @@
     <div class="modal-hint" style="text-align:center; margin:0 0 12px;">Fuera de esas franjas, solo se pueden pedir Bebidas Calientes.</div>
     <button class="send-btn" onclick="closeHours()">¡Listo!</button>
   </div>
-</div>
+</dialog>
 
-<div class="overlay" id="overlay">
+<dialog class="overlay" id="overlay" aria-labelledby="cartTitle">
   <div class="drawer">
     <div class="drawer-head">
-      <h2>Confirma tu pedido</h2>
+      <h2 id="cartTitle">Mi pedido</h2>
       <button aria-label="Cerrar" onclick="closeCart()">✕</button>
     </div>
     <div id="cartList"></div>
@@ -337,15 +270,23 @@
       <span class="val" id="drawerTotal">$0.00</span>
     </div>
 
-    <p id="sendHint" class="modal-hint" role="status" aria-live="polite"></p>
     <p id="contactError" class="modal-hint" role="alert" hidden></p>
     <button class="send-btn" id="sendBtn" onclick="sendOrder()">Continuar en WhatsApp</button>
+    <p id="sendHint" class="modal-hint" role="status"></p>
     <button class="new-order-btn" type="button" onclick="startNewOrder()">Empezar un pedido nuevo</button>
   </div>
-</div>
+</dialog>
 
 <script src="./contact-config.js"></script>
-<script src="./order-ticket.js?v=20261026"></script>
-<script src="./app.js?v=20261225-evento"></script>
+<script src="./order-ticket.js?v=20261227-ajustes"></script>
+<script src="./carta.js?v=20261227-ajustes" onerror="recuperarCarta()"></script>
+<script data-app="./app.js?v=20261227-ajustes">
+if(typeof dibujarFicha === 'function'){
+  const app = document.createElement('script');
+  app.src = document.currentScript.dataset.app;
+  app.onerror = recuperarCarta;
+  document.head.append(app);
+}
+</script>
 </body>
 </html>

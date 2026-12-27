@@ -1,3 +1,4 @@
+/* Carta 20261227-ajustes */
 // El acceso del personal se verifica en el servidor antes de guardar un pedido.
 const STAFF_MODE = new URLSearchParams(location.search).get('staff') === '1';
 let staffSession = null;
@@ -186,7 +187,6 @@ const CAT_BANNERS = {
 // Categorías ocultas temporalmente: sus productos siguen en MENU (por si se reactivan),
 // pero no aparecen como pestaña hasta sacarlas de esta lista.
 const HIDDEN_CATS = ['Merch Clowder', 'Congelados y Más', 'Combos', 'Bebida del Mes']; // categorías ocultas temporalmente
-const CATS = [...new Set(MENU.map(i=>i.cat))].filter(c => !HIDDEN_CATS.includes(c));
 // Jornada especial: expira a medianoche en Ecuador sin cambiar el stock.
 const DRINKS_ONLY_START = Date.parse('2026-10-30T00:00:00-05:00');
 const DRINKS_ONLY_END = Date.parse('2026-10-31T00:00:00-05:00');
@@ -204,7 +204,7 @@ function isAllowedToday(item){
   return !isDrinksOnlyDay() || DRINKS_ONLY_CATS.includes(item.cat);
 }
 function visibleCats(){
-  return CATS.filter(cat => !isDrinksOnlyDay() || DRINKS_ONLY_CATS.includes(cat));
+  return [...new Set(MENU.map(item => item.cat))].filter(cat => !HIDDEN_CATS.includes(cat) && (!isDrinksOnlyDay() || DRINKS_ONLY_CATS.includes(cat)));
 }
 function refreshDrinksOnlyNotice(){
   document.getElementById('drinksOnlyNotice').hidden = !isDrinksOnlyDay();
@@ -225,26 +225,7 @@ const CAT_COLORS = {
   'Bebida del Mes':     '#ffa6d2',
   'Combos':             '#faef9a',
 };
-function catColor(c){ return CAT_COLORS[c] || 'transparent'; }
-function lighten(hex, amt){
-  hex = hex.replace('#','');
-  const r = parseInt(hex.substring(0,2),16), g = parseInt(hex.substring(2,4),16), b = parseInt(hex.substring(4,6),16);
-  const nr = Math.round(r + (255-r)*amt), ng = Math.round(g + (255-g)*amt), nb = Math.round(b + (255-b)*amt);
-  return `rgb(${nr},${ng},${nb})`;
-}
-function pastelBg(c){ return catColor(c); }
-
-// La portada inicial muestra las categorías disponibles.
-let activeCat = CATS.includes('Bebida del Mes') ? 'Bebida del Mes' : (CATS.includes('Bebidas Frías') ? 'Bebidas Frías' : CATS[0]);
-let categoryHome = true;
-function applyMenuTheme(){
-  const halloweenFeature = false;
-  document.body.classList.toggle('halloween-feature', halloweenFeature);
-  document.body.classList.remove('halloween-season');
-  document.body.classList.remove('halloween-day');
-  document.body.classList.remove('light-theme');
-}
-applyMenuTheme();
+function catColor(c){ return CAT_COLORS[c] || '#d5c8df'; }
 let cart = {}; // id -> {qty, note}
 let pendingOptions = {}; // product id -> currently selected milk/scoop/syrup options
 let mode = '';
@@ -254,7 +235,6 @@ let paymentBank = '';
 let orderReceiptKey = '';
 let lastAttemptFingerprint = '';
 let deliveryLocationUrl = '';
-let lastCartCount = 0;
 let locationRequestVersion = 0;
 const MAX_QTY = 10;
 function itemQuantityLimit(item){ return Math.min(MAX_QTY, item?.maxQty ?? MAX_QTY); }
@@ -318,14 +298,6 @@ function productOptions(productId){
     scoop:item?.scoop && saved.scoop === 'si' ? 'si' : '',
     syrup:item?.syrupOption?.includes(saved.syrup) ? saved.syrup : ''
   };
-}
-function currentProductOptions(productId){
-  const options = productOptions(productId);
-  for(const key of ['milk','scoop','syrup']){
-    const select = document.getElementById(`${key}-${productId}`);
-    if(select) options[key] = select.value;
-  }
-  return options;
 }
 function sanitizeCart(value){
   const clean = {};
@@ -393,365 +365,6 @@ function persistOrderDraft(){
   } catch(e) {}
 }
 
-let catsCollapsed = false; // al inicio se muestra la portada con todas las categorías
-function renderCats(){
-  const el = document.getElementById('cats');
-  el.innerHTML = categoryHome ? '' : visibleCats().map(c => {
-    const active = c===activeCat;
-    const isPromo = c === 'Bebida del Mes' || c === 'Combos';
-    return `<button type="button" class="cat-btn ${active?'active':''} ${isPromo?'cat-btn-promo':''}" style="--category-color:${catColor(c)}" ${active?'aria-current="page"':''} onclick="selectCat('${c}'); window.scrollTo(0, 0)">${c}</button>`;
-  }).join('');
-  document.getElementById('mobileCats').innerHTML = el.innerHTML;
-}
-window.matchMedia('(min-width:1024px)').addEventListener('change', () => renderCats());
-function syncHeaderCompact(){
-  const stickyTop = document.querySelector('.sticky-top');
-  if(!stickyTop) return;
-  document.body.classList.toggle('category-home', categoryHome);
-  const backButton = document.getElementById('menuBack');
-  if(backButton) { backButton.disabled = categoryHome; backButton.innerHTML = categoryHome ? 'Menú principal' : '<span aria-hidden="true">←</span> Volver al menú'; }
-  stickyTop.classList.add('compact');
-  syncScrolledHeader(true);
-  const titleEl = document.getElementById('compactCatTitle');
-  if(titleEl){
-    if(catsCollapsed || categoryHome){
-      const color = categoryHome ? '#000000' : catColor(activeCat);
-      const textColor = textColorFor(color);
-      titleEl.style.background = color;
-      titleEl.style.borderColor = color;
-      titleEl.style.color = textColor;
-      titleEl.innerHTML = `<span class="compact-cat-copy"><span class="compact-cat-name">${escapeHtml(categoryHome ? 'Menú principal' : activeCat)}</span></span>`;
-      titleEl.onclick = null;
-      titleEl.removeAttribute('role');
-      titleEl.removeAttribute('tabindex');
-      titleEl.removeAttribute('aria-label');
-    } else {
-      titleEl.style.background = '';
-      titleEl.style.borderColor = '';
-      titleEl.style.color = '';
-      titleEl.innerHTML = '';
-      titleEl.onclick = null;
-      titleEl.removeAttribute('role');
-      titleEl.removeAttribute('tabindex');
-      titleEl.removeAttribute('aria-label');
-    }
-  }
-}
-function syncScrolledHeader(force = false){
-  const header = document.querySelector('.sticky-top');
-  if(!header) return;
-  const scrolled = window.scrollY > 80;
-  if(!force && header.classList.contains('scrolled') === scrolled) return;
-  const scrollPosition = window.scrollY;
-  header.classList.remove('scrolled');
-  header.style.marginBottom = '';
-  const fullHeight = header.offsetHeight;
-  header.classList.toggle('scrolled', scrolled);
-  if(scrolled) header.style.marginBottom = `${Math.max(0, fullHeight - header.offsetHeight)}px`;
-  // Conserva la posición al cambiar la altura del encabezado.
-  if(window.scrollY !== scrollPosition) window.scrollTo(0, scrollPosition);
-}
-let headerScrollFrame = 0;
-window.addEventListener('scroll', () => {
-  if(headerScrollFrame) return;
-  headerScrollFrame = requestAnimationFrame(() => {
-    headerScrollFrame = 0;
-    syncScrolledHeader();
-  });
-}, {passive:true});
-window.addEventListener('resize', () => { syncScrolledHeader(true); });
-// Cada categoría es una pantalla real del historial; el carrito vive aparte.
-history.replaceState({...history.state, clowderMenu:true, category:null}, '', location.href);
-window.addEventListener('popstate', event => {
-  document.querySelectorAll('.overlay.open').forEach(el => el.classList.remove('open'));
-  const category = event.state?.clowderMenu && event.state.category;
-  if(category && visibleCats().includes(category)) selectCat(category, false);
-  else expandCats(false);
-});
-function expandCats(updateHistory = true){
-  if(updateHistory && !categoryHome && history.state?.clowderMenu && history.state.category){
-    history.back();
-    return;
-  }
-  categoryHome = true;
-  catsCollapsed = false;
-  applyMenuTheme();
-  renderCats();
-  renderMenu();
-  syncHeaderCompact();
-  window.scrollTo({top:0, behavior:'smooth'});
-}
-function selectCat(c, updateHistory = true){
-  if(!visibleCats().includes(c)) return;
-  if(updateHistory && (categoryHome || activeCat !== c)) {
-    if(categoryHome) history.pushState({clowderMenu:true, category:c}, '', location.href);
-    else history.replaceState({clowderMenu:true, category:c}, '', location.href);
-  }
-  activeCat = c;
-  categoryHome = false;
-  applyMenuTheme();
-  catsCollapsed = true;
-  renderCats();
-  renderMenu();
-  syncHeaderCompact();
-}
-
-const FLAVOR_COLORS = {
-  'Frío · $3.75': '#B76535',
-  'Caliente · $3.00': '#6B3D4A',
-  'Salted Caramel': '#C68642',
-  'Chocolate de Clowder + Brownie Bites': '#4A2C17',
-  'Fresa': '#E8536B',
-  'Regular': '#D8C9A3',
-  'Grande': '#B5542C',
-  'Búfala': '#E8D9B0',
-  'Queso': '#F2E5A1',
-  'Pollo': '#C9A876',
-  'Capresse': '#7B9B59',
-  'Pizza': '#C0392B',
-  'Zanahoria': '#D2691E',
-  'Banana': '#F0D264',
-  'Naranja': '#E8842D',
-};
-function textColorFor(hex){
-  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
-  const luminance = (0.299*r + 0.587*g + 0.114*b) / 255;
-  return luminance > 0.55 ? '#1a1310' : '#faf6ec';
-}
-function arrowSvg(color){
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`;
-  return `url('data:image/svg+xml,${encodeURIComponent(svg)}')`;
-}
-const SYRUP_COLORS = {
-  '': '#F2EEE7',
-  'vainilla-francesa': '#E8DDC7',
-  'avellana': '#C7B59B',
-  'caramelo-salado': '#C9977F',
-  'caramelo': '#D2AA70',
-  'vainilla': '#E5D1A7',
-};
-function syrupSelectStyle(value){
-  const color = SYRUP_COLORS[value] || SYRUP_COLORS[''];
-  return `--flavor-tone:${color};`;
-}
-
-const GROUP_NAMES = {
-  'milkishaki': 'MilkiShaki',
-  'empanada': 'Empanada de Hojaldre',
-  'cake-grande': 'Cake Grande',
-  'long-tail-intensity': 'Long Tail',
-  'pumpkin-spice-latte': 'Pumpkin Spice Latte',
-};
-let groupView = {empanada:'empanada-queso', milkishaki:'milkishaki-fresa', 'pumpkin-spice-latte':'pumpkin-spice-frio'}; // group -> currently displayed variant id
-
-function closeTouchSelector(select){
-  if(window.matchMedia('(hover: none) and (pointer: coarse)').matches) select.blur();
-}
-
-function selectVariant(group, id){
-  const card = document.getElementById(`menu-group-${group}`);
-  const previousTop = card?.getBoundingClientRect().top;
-  const bannerScroll = document.getElementById('catBannerTrack')?.scrollLeft;
-  groupView[group] = id;
-  renderMenu();
-  const bannerTrack = document.getElementById('catBannerTrack');
-  if(bannerTrack && bannerScroll !== undefined) bannerTrack.scrollLeft = bannerScroll;
-  if(!window.matchMedia('(hover: none) and (pointer: coarse)').matches){
-    document.querySelector(`#menu-group-${group} .variant-select`)?.focus({preventScroll:true});
-  }
-  if(previousTop !== undefined){
-    const nextCard = document.getElementById(`menu-group-${group}`);
-    if(nextCard){
-      const offset = nextCard.getBoundingClientRect().top - previousTop;
-      if(Math.abs(offset) > 1) window.scrollBy(0, offset);
-    }
-  }
-}
-
-// Un recurso ausente no debe dejar un ícono roto ni un banner vacío.
-document.addEventListener('error', event => {
-  const img = event.target;
-  if(img instanceof HTMLVideoElement && img.closest('.cat-banner')) {
-    if(img.poster) {
-      const fallback = document.createElement('img');
-      fallback.src = img.poster;
-      fallback.className = 'banner-video-poster';
-      fallback.alt = img.getAttribute('aria-label') || 'Promoción Clowder';
-      img.replaceWith(fallback);
-    } else img.closest('.cat-banner').remove();
-    return;
-  }
-  if(!(img instanceof HTMLImageElement)) return;
-  if(img.closest('.cat-banner')) img.closest('.cat-banner').remove();
-  else if(img.classList.contains('item-thumb')) img.hidden = true;
-}, true);
-
-function categoryThumbnail(category){
-  const portada = {
-    'Bebidas Calientes': ['recortes/catpuccino.webp', 440, 440],
-    'Bebidas Frías': ['recortes/ice-latte.webp', 440, 440],
-    'Matcha': ['recortes/nekomatcha.webp', 440, 440],
-    'Snack Dulce': ['recortes/portada-dulce.webp', 256, 256],
-    'Snack Sal': ['evento/empanadas.webp', 240, 240],
-  };
-  if(portada[category]) return portada[category];
-  const product = MENU.find(item => item.cat === category && !HIDDEN_ITEM_IDS.includes(item.id) && !item.soldOut && item.img && isWithinAvailability(item));
-  return [product?.img || 'evento/logo.webp', 640, 535];
-}
-function renderCategoryHome(){
-  const tiles = visibleCats().map(category => {
-    const [image, width, height] = categoryThumbnail(category);
-    const photo = image.startsWith('recortes/') && image !== 'recortes/portada-dulce.webp' ? 'tile-cutout' : 'tile-photo';
-    return `<div class="category-band" style="--category-color:${catColor(category)}">
-      <button type="button" class="category-tile" onclick="selectCat('${escapeHtml(category)}'); window.scrollTo(0, 0)" aria-label="Abrir categoría ${escapeHtml(category)}"><span class="category-tile-name">${escapeHtml(category)}</span><span class="category-tile-arrow" aria-hidden="true">↗</span></button>
-      <img class="${photo}" src="${escapeHtml(image)}" width="${width}" height="${height}" alt="${escapeHtml(category)}" decoding="async">
-    </div>`;
-  }).join('');
-  return `<section class="category-home-view" aria-label="Categorías del menú"><div class="category-home-grid">${tiles}</div></section>`;
-}
-function renderMenu(){
-  refreshDrinksOnlyNotice();
-  if(!visibleCats().includes(activeCat)) categoryHome = true;
-  const el = document.getElementById('menu');
-  if(categoryHome){
-    el.style.removeProperty('--category-color');
-    el.innerHTML = renderCategoryHome();
-    return;
-  }
-  const today = businessTime().day;
-  const items = MENU.filter(i=>i.cat===activeCat && isAllowedToday(i) && !HIDDEN_ITEM_IDS.includes(i.id) && isWithinAvailability(i));
-  const seenGroups = new Set();
-  const display = [];
-  items.forEach(i=>{
-    if(i.group){
-      if(seenGroups.has(i.group)) return;
-      seenGroups.add(i.group);
-      const variants = MENU.filter(m=>m.group===i.group);
-      const currentId = groupView[i.group] || variants[0].id;
-      const current = variants.find(v=>v.id===currentId) || variants[0];
-      // La posición pertenece al grupo y no cambia al elegir otro sabor.
-      display.push(Object.assign({}, current, {__group:i.group, __variants:variants, __isGroup:true, __sortOrder: variants[0].order ?? 999, __sortPrice: variants[0].price, __sortFeatured: variants.some(v => v.featured || v.groupFeatured)}));
-    } else {
-      display.push(i);
-    }
-  });
-
-  display.sort((a,b)=>{
-    const aFeatured = (a.__sortFeatured ?? (a.featured || a.groupFeatured)) ? 0 : 1;
-    const bFeatured = (b.__sortFeatured ?? (b.featured || b.groupFeatured)) ? 0 : 1;
-    if(aFeatured !== bFeatured) return aFeatured - bFeatured;
-    // Orden manual explícito (menor primero); si un producto no lo define, se ordena por precio
-    const aOrder = a.__sortOrder ?? a.order ?? 999;
-    const bOrder = b.__sortOrder ?? b.order ?? 999;
-    if(aOrder !== bOrder) return aOrder - bOrder;
-    const aPrice = a.__sortPrice !== undefined ? a.__sortPrice : a.price;
-    const bPrice = b.__sortPrice !== undefined ? b.__sortPrice : b.price;
-    return aPrice - bPrice;
-  });
-
-  const categoryBanners = (CAT_BANNERS[activeCat] || []).filter(b => !b.hidden && (!b.productId || items.some(item => item.id === b.productId)));
-  const dailyBanner = activeCat === 'Combos' && categoryBanners.find(b=>b.day===today);
-  const banners = dailyBanner ? [dailyBanner] : categoryBanners;
-  let bannerHtml = '';
-  if(banners && banners.length){
-    const slides = banners.map(b => {
-      const media = b.video
-        ? `<video src="${escapeHtml(b.video)}" poster="${escapeHtml(b.poster || b.img || '')}" aria-label="${escapeHtml(b.alt || 'Promoción Clowder')}" muted loop playsinline controls preload="metadata"></video>`
-        : `<img src="${escapeHtml(b.img)}" alt="${escapeHtml(b.alt)}" loading="lazy" decoding="async">`;
-      const caption = b.title ? `<div class="cat-banner-caption"><strong>${escapeHtml(b.title)}</strong><span>${escapeHtml(b.description || '')}</span><b>${escapeHtml(b.price || '')}</b></div>` : '';
-      const priceBadge=b.priceBadge ? `<span class="banner-price-badge">${escapeHtml(b.priceBadge)}</span>` : '';
-      return `<div class="cat-banner-slide${b.priceBadge?' cat-banner-priced':''}">${media}${caption}${priceBadge}</div>`;
-    }).join('');
-    const dots = banners.length > 1
-      ? `<div class="cat-banner-dots">${banners.map((_,i)=>`<button type="button" class="cat-banner-dot${i===0?' active':''}" aria-label="Ver promoción ${i+1}" aria-current="${i===0?'true':'false'}"></button>`).join('')}</div>`
-      : '';
-    const controls = banners.length > 1 ? `<div class="cat-banner-controls"><button type="button" class="cat-banner-arrow" data-step="-1" aria-label="Promoción anterior">‹</button>${dots}<button type="button" class="cat-banner-arrow" data-step="1" aria-label="Promoción siguiente">›</button></div>` : '';
-    bannerHtml = `<div class="cat-banner"><div class="cat-banner-track" id="catBannerTrack" ${banners.length > 1 ? 'tabindex="0" role="region" aria-label="Promociones: usa las flechas para navegar"' : ''}>${slides}</div>${controls}</div>`;
-  }
-  el.style.setProperty('--category-color', pastelBg(activeCat));
-  const sectionLabelHtml = `<h2 class="section-label">${escapeHtml(activeCat)}</h2>`;
-  el.innerHTML = `<section class="category-content">${sectionLabelHtml}${bannerHtml}<div class="menu-products">` + display.map(i=>{
-    const options = productOptions(i.id);
-    const lineId = cartLineId(i.id, options);
-    const inCart = cart[lineId];
-    const qty = inCart ? inCart.qty : 0;
-    const note = inCart ? inCart.note : '';
-    const milk = options.milk;
-    const scoop = options.scoop;
-    const syrup = options.syrup;
-    const closedNow = !i.comingSoon && !i.soldOut && !isItemOrderable(i);
-    // Fuera de horario se conserva el precio y se bloquea solo el botón "+".
-    // Así la tarjeta no se llena con el estado "Cerrado" repetido.
-    const badgeText = i.comingSoon ? (i.comingSoonLabel || 'Próximamente') : (i.soldOut ? 'Vuelve pronto' : null);
-    const badgeClass = i.comingSoon ? 'coming-soon-price' : (i.soldOut ? 'sold-out-price' : '');
-    const unavailableNote = i.comingSoon ? (i.comingSoonNote || 'Todavía no está disponible para pedir.') : (i.soldOut ? (i.soldOutNote || 'Estamos preparando su regreso.') : '');
-    const productHeading = escapeHtml(i.__isGroup ? GROUP_NAMES[i.__group] : i.name)
-      .replace(/([a-záéíóúñ])([A-ZÁÉÍÓÚÑ])/g, '$1<wbr>$2');
-    const variantSelect = i.__isGroup ? `
-      <select class="variant-select" aria-label="Variante de ${escapeHtml(GROUP_NAMES[i.__group])}" onchange="closeTouchSelector(this); selectVariant('${i.__group}', this.value)">
-        ${i.__variants.map(v=>`<option value="${v.id}" ${v.id===i.id?'selected':''}>${v.flavor}${v.comingSoon ? ' — Vuelve pronto' : ''}</option>`).join('')}
-      </select>` : '';
-    const priceHtml = !i.comingSoon ? `<div class="item-price-col">
-      ${i.originalPrice ? `<div class="item-price-was">$${i.originalPrice.toFixed(2)}</div>` : ''}
-      <div class="item-price">$${i.price.toFixed(2)}</div>
-    </div>` : '';
-    return `
-    <div id="menu-group-${i.__group || i.id}" class="item ${i.featured?'item-featured':''} ${i.cat==='Combos'?'item-combo':''} ${i.soldOut?'item-sold-out':''} ${(i.__isGroup ? i.__variants.every(v=>v.soldOut) : i.soldOut)?'item-sold-out-last':''}">
-      <div class="item-top">
-        ${(() => {
-          const currentImg = (i.imgScoop && scoop === 'si') ? i.imgScoop : i.img;
-          if (!currentImg) return '';
-          const cutout = currentImg.startsWith('recortes/');
-          const image = `<img class="item-thumb ${cutout?'item-cutout':'item-photo'}" role="button" tabindex="0" aria-label="Ampliar foto de ${escapeHtml(i.name)}" id="thumb-${i.id}" src="${escapeHtml(currentImg)}" alt="${escapeHtml(i.name)}" ${cutout?'width="440" height="440"':''} loading="lazy" decoding="async">`;
-          return i.id === 'funbite' ? `<span class="funbite-photo">${image}</span>` : image;
-        })()}
-        <div class="item-info">
-          ${i.featured ? `<div class="item-heading"><div class="featured-ribbon">${i.featuredIcon || (i.cat==='Bebida del Mes'?'☕':'\u{1F43E}')} <span>${i.featuredTag||'Destacado'}</span></div></div>` : ''}
-          ${i.comingSoon ? `<div class="coming-soon-status">✦ ${badgeText}</div>` : ''}
-          <div class="item-title-row">
-            <h3 class="item-name-badge">${productHeading}</h3>
-            ${priceHtml}
-          </div>
-          ${i.classic ? `<span class="classic-tag ${i.classicTheme==='fresh'?'classic-tag-fresh':''}">${i.classic}</span>` : ''}
-        </div>
-      </div>
-      ${i.desc ? `<div class="item-desc">${i.desc}</div>` : ''}
-      ${i.processTag ? `<div class="process-tag">${i.processTag}</div>` : ''}
-      ${variantSelect}
-      ${i.soldOut ? `<div class="item-price ${badgeClass} availability-label">${badgeText}</div>` : ''}
-      ${i.promoNote ? `<div class="promo-note">${i.promoNote}</div>` : ''}
-      ${badgeText ? `
-      <div class="coming-soon-note">${unavailableNote}</div>
-      ${i.cat === 'Snack Dulce' && i.soldOut ? `<button type="button" class="sweet-request" onclick="requestSweetReturn('${i.id}', this)">${sweetReturnLabel(i.id)}</button><p class="sweet-request-status" role="status"></p>` : ''}` : `
-      <div class="item-controls">
-        <div class="stepper">
-          <button type="button" aria-label="Restar una unidad" onclick="changeQty('${i.id}', -1)">–</button>
-          <div class="qty" id="qty-${i.id}">${qty}</div>
-          <button type="button" class="${closedNow?'blocked-add':''}" onclick="changeQty('${i.id}', 1)" aria-label="${closedNow && i.days?itemDayNotice(i):(closedNow?'Ver horarios de atención':'Agregar al pedido')}">+</button>
-        </div>
-        <button class="note-toggle ${note?'has-note':''}" id="notebtn-${i.id}" onclick="toggleNote('${i.id}')">${note ? '✎ '+escapeHtml(truncate(note)) : '+ nota'}</button>
-      </div>
-      ${i.milk ? `
-      <select class="milk-select" aria-label="Leche" id="milk-${i.id}" onchange="closeTouchSelector(this); setMilk('${i.id}', this.value)">
-        <option value="" ${milk===''?'selected':''}>Leche deslactosada</option>
-        <option value="almendra" ${milk==='almendra'?'selected':''}>+ Leche vegetal de almendras, casera (+$0.50)</option>
-      </select>` : ''}
-      ${i.scoop ? `
-      <select class="milk-select" aria-label="Helado" id="scoop-${i.id}" onchange="closeTouchSelector(this); setScoop('${i.id}', this.value)">
-        <option value="" ${scoop===''?'selected':''}>Sin bola de helado</option>
-        <option value="si" ${scoop==='si'?'selected':''}>+ Bola de helado de vainilla Madagascar (+$0.75)</option>
-      </select>` : ''}
-      ${i.syrupOption ? `
-      <select class="milk-select syrup-select" aria-label="Sirope" id="syrup-${i.id}" onchange="closeTouchSelector(this); setSyrup('${i.id}', this.value)">
-        <option value="" ${syrup===''?'selected':''}>Toque de sabor (opcional)</option>
-        ${i.syrupOption.map(flavorKey => `<option value="${flavorKey}" ${syrup===flavorKey?'selected':''}>Toque de ${SYRUP_LABELS[flavorKey]} (+$0.50)</option>`).join('')}
-      </select>` : ''}
-      <textarea class="note-input" aria-label="Nota del producto" id="note-${i.id}" rows="2" placeholder="Ej.: sin azúcar, con poco hielo, para llevar…" maxlength="500" oninput="saveNote('${i.id}', this.value)">${escapeHtml(note)}</textarea>`}
-    </div>`;
-  }).join('') + '</div></section>';
-  initBannerSlider();
-  initBannerVideos();
-}
 // El servidor confirma cada voto; los reintentos conservan la misma identidad.
 function sweetReturnLabel(id){
   try { return localStorage.getItem('clowder_sweet_requested_'+id) ? '♥ Ya pediste que vuelva' : '♡ Lo extraño, ¡que vuelva!'; }
@@ -778,124 +391,12 @@ async function requestSweetReturn(id, button){
   } catch { status.textContent='No pudimos guardar tu solicitud. Inténtalo de nuevo.'; }
   finally { sweetRequestsPending.delete(id); button.disabled=false; }
 }
-// El tacto conserva el scroll nativo; el mouse permite agarrar la pista.
-function enableMouseDrag(track, onRelease){
-  if(track.dataset.mouseDrag) return;
-  track.dataset.mouseDrag = 'true';
-  let drag = null;
-  let suppressClick = false;
-  track.addEventListener('dragstart', event => event.preventDefault());
-  track.addEventListener('pointerdown', event => {
-    if(event.pointerType !== 'mouse' || event.button !== 0 || event.target.closest('video') || track.scrollWidth <= track.clientWidth) return;
-    suppressClick = false;
-    drag = {id:event.pointerId, x:event.clientX, left:track.scrollLeft, moved:false};
-  });
-  track.addEventListener('pointermove', event => {
-    if(!drag || event.pointerId !== drag.id) return;
-    const distance = event.clientX - drag.x;
-    if(!drag.moved && Math.abs(distance) < 5) return;
-    if(!drag.moved){
-      drag.moved = true;
-      track.classList.add('mouse-dragging');
-      track.setPointerCapture(event.pointerId);
-    }
-    event.preventDefault();
-    track.scrollLeft = drag.left - distance;
-  });
-  function finish(event){
-    if(!drag || event.pointerId !== drag.id) return;
-    const moved = drag.moved;
-    const left = track.scrollLeft;
-    drag = null;
-    suppressClick = moved;
-    track.classList.remove('mouse-dragging');
-    if(track.hasPointerCapture(event.pointerId)) track.releasePointerCapture(event.pointerId);
-    if(moved && onRelease) onRelease(left);
-  }
-  track.addEventListener('pointerup', finish);
-  track.addEventListener('pointercancel', finish);
-  track.addEventListener('lostpointercapture', finish);
-  track.addEventListener('pointerleave', event => {if(drag && !drag.moved) finish(event);});
-  track.addEventListener('click', event => {
-    if(!suppressClick) return;
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    suppressClick = false;
-  }, true);
-}
-// Solo reproduce los clips visibles; conserva una pausa elegida por el cliente.
-let bannerVideoObserver = null;
-let bannerVideoStates = [];
-function syncBannerVideo(state){
-  const active = state.inView && !document.hidden;
-  if(active === state.active) return;
-  if(active) {
-    if(state.resume) state.video.play().catch(() => {});
-  } else {
-    if(state.active) state.resume = !state.video.paused;
-    state.video.pause();
-  }
-  state.active = active;
-}
-function initBannerVideos(){
-  if(bannerVideoObserver) bannerVideoObserver.disconnect();
-  bannerVideoStates.forEach(state => state.video.pause());
-  const autoplay = !matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData;
-  bannerVideoStates = [...document.querySelectorAll('.cat-banner video')].map(video => {
-    video.muted = true;
-    return { video, inView:false, active:false, resume:autoplay };
-  });
-  if(!bannerVideoStates.length) return;
-  bannerVideoObserver = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      const state = bannerVideoStates.find(state => state.video === entry.target);
-      if(!state) return;
-      state.inView = entry.isIntersecting && entry.intersectionRatio >= 0.25;
-      syncBannerVideo(state);
-    });
-  }, { threshold:[0, 0.25] });
-  bannerVideoStates.forEach(state => bannerVideoObserver.observe(state.video));
-}
-document.addEventListener('visibilitychange', () => bannerVideoStates.forEach(syncBannerVideo));
-
-function initBannerSlider(){
-  const track = document.getElementById('catBannerTrack');
-  if(!track) return;
-  const dots = track.parentElement.querySelectorAll('.cat-banner-dot');
-  if(!dots.length) return;
-  const arrows = track.parentElement.querySelectorAll('.cat-banner-arrow');
-  const step = () => track.children[1].offsetLeft - track.children[0].offsetLeft;
-  const index = () => Math.round(track.scrollLeft / step());
-  const lastIndex = () => Math.ceil((track.scrollWidth - track.clientWidth) / step());
-  const goTo = i => track.scrollTo({left:Math.max(0, Math.min(lastIndex(), i)) * step(), behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
-  enableMouseDrag(track, left => goTo(Math.round(left / step())));
-  dots.forEach((dot, i) => dot.addEventListener('click', () => goTo(i)));
-  arrows.forEach(button => button.addEventListener('click', () => goTo(index() + Number(button.dataset.step))));
-  track.addEventListener('keydown', event => {
-    if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
-    event.preventDefault();
-    goTo(event.key === 'Home' ? 0 : event.key === 'End' ? dots.length-1 : index() + (event.key === 'ArrowRight' ? 1 : -1));
-  });
-  function sync(){
-    const idx = index();
-    dots.forEach((dot,i) => {
-      dot.classList.toggle('active', i === idx);
-      dot.setAttribute('aria-current', String(i === idx));
-    });
-    arrows[0].disabled = idx === 0;
-    arrows[1].disabled = track.scrollLeft >= track.scrollWidth - track.clientWidth - 2;
-  }
-  track.addEventListener('scroll', sync, {passive:true});
-  sync();
-}
-function truncate(s){ return s.length>18 ? s.slice(0,18)+'…' : s; }
-
-function unitPrice(id){
+function unitPrice(id, options = cart[id]){
   const item = productForCartLine(id);
   let p = item.price;
-  if(cart[id] && cart[id].milk) p += 0.5;
-  if(cart[id] && cart[id].scoop) p += 0.75;
-  if(cart[id] && cart[id].syrup) p += 0.50;
+  if(options?.milk) p += 0.5;
+  if(options?.scoop) p += 0.75;
+  if(options?.syrup) p += 0.50;
   return Math.round(p * 100) / 100;
 }
 function lineTotalCents(id){
@@ -920,7 +421,7 @@ function changeQty(id, delta, exactLine = false){
   const item = MENU.find(product => product.id === productId);
   const options = exactLine || id.includes('::')
     ? {milk:cart[id]?.milk || '', scoop:cart[id]?.scoop || '', syrup:cart[id]?.syrup || ''}
-    : currentProductOptions(productId);
+    : productOptions(productId);
   const lineId = exactLine || id.includes('::') ? id : cartLineId(productId, options);
   const current = cart[lineId]?.qty || 0;
   const limit = itemQuantityLimit(item);
@@ -932,20 +433,11 @@ function changeQty(id, delta, exactLine = false){
   const next = Math.min(limit, Math.max(0, current + delta));
   if(next===0){ delete cart[lineId]; }
   else { cart[lineId] = { qty: next, note: cart[lineId]?.note || '', ...options }; }
-  const qtyEl = document.getElementById('qty-'+productId);
-  if(qtyEl) qtyEl.textContent = next;
-  renderMenu();
+  actualizarFilasCarta();
   updateBars();
-  renderCartList();
 }
-function openBigOrder(){
-  const el = document.getElementById('bigOrderOverlay');
-  if(el) el.classList.add('open');
-}
-function closeBigOrder(){
-  const el = document.getElementById('bigOrderOverlay');
-  if(el) el.classList.remove('open');
-}
+function openBigOrder(){ openWindow('bigOrderOverlay'); }
+function closeBigOrder(){ closeWindow('bigOrderOverlay'); }
 
 function setMilk(id, value){
   if(!canAddItem(id)){ renderMenu(); return; }
@@ -964,19 +456,13 @@ const SYRUP_LABELS = {
 };
 const STRENGTH_LABELS = { 'estandar':'Estándar', 'suave':'Suave', 'muy-suave':'Muy Suave' };
 function setProductOption(id, key, value){
-  const options = currentProductOptions(id);
+  const options = productOptions(id);
   options[key] = value;
   pendingOptions[id] = options;
-  if(key === 'syrup'){
-    const select = document.getElementById(`syrup-${id}`);
-    if(select) select.setAttribute('style', syrupSelectStyle(value));
-  }
-  const lineId = cartLineId(id, options);
-  const qtyEl = document.getElementById('qty-'+id);
-  if(qtyEl) qtyEl.textContent = cart[lineId]?.qty || 0;
+  actualizarFilasCarta();
   updateBars();
-  renderCartList();
 }
+
 function setSyrup(id, value){
   if(!canAddItem(id)){ renderMenu(); return; }
   const item = MENU.find(product => product.id === id);
@@ -989,14 +475,6 @@ function setScoop(id, value){
   if(value && (!ICE_CREAM_AVAILABLE || !item?.scoop)) return;
   if(!canAddItem(id)){ renderMenu(); return; }
   if(!item?.scoop || (value && value !== 'si')) return;
-  // Si el producto tiene una foto especial para cuando lleva helado (ej. Apple Crumble Cake),
-  // la cambiamos al vuelo con un pequeño fundido, en vez de esperar a un re-render completo.
-  const thumb = document.getElementById('thumb-'+id);
-  if(item && item.imgScoop && thumb){
-    const nextSrc = value === 'si' ? item.imgScoop : item.img;
-    thumb.style.opacity = '0';
-    setTimeout(() => { thumb.src = nextSrc; thumb.style.opacity = '1'; }, 150);
-  }
   setProductOption(id, 'scoop', value);
 }
 
@@ -1028,30 +506,6 @@ function removeExtra(id, type){
   } else cart[id] = entry;
   pendingOptions[productId] = options;
   renderMenu();
-  updateBars();
-}
-
-function toggleNote(id){
-  const box = document.getElementById('note-'+id);
-  box.classList.toggle('open');
-  if(box.classList.contains('open')) box.focus();
-}
-function saveNote(id, val){
-  if(!canAddItem(id)){ renderMenu(); return; }
-  val = val.slice(0,500);
-  const lineId = cartLineId(id, currentProductOptions(id));
-  if(cart[lineId]) cart[lineId].note = val.trim();
-  else if(val.trim()){
-    const options = currentProductOptions(id);
-    cart[lineId] = { qty:1, note: val.trim(), ...options };
-    const qtyEl = document.getElementById('qty-'+id);
-    if(qtyEl) qtyEl.textContent = 1;
-  }
-  const btn = document.getElementById('notebtn-'+id);
-  if(btn){
-    if(val.trim()){ btn.textContent = '✎ '+truncate(val.trim()); btn.classList.add('has-note'); }
-    else { btn.textContent = '+ nota'; btn.classList.remove('has-note'); }
-  }
   updateBars();
 }
 
@@ -1193,6 +647,7 @@ function updateBars(){
   });
   persistOrderDraft();
   const count = cartCount();
+  document.getElementById('overlay').classList.toggle('pedido-vacio', count === 0);
   const total = grandTotal();
   document.getElementById('cartCount').textContent = count;
   document.getElementById('cartTotal').textContent = '$'+total.toFixed(2);
@@ -1201,15 +656,6 @@ function updateBars(){
   cartbarEl.classList.toggle('show', count>0);
   cartbarEl.tabIndex = count > 0 ? 0 : -1;
   cartbarEl.setAttribute('aria-hidden', String(count === 0));
-  // Pulsa cada vez que se agrega algo (no al quitar)
-  if(count > 0 && count > lastCartCount){
-    cartbarEl.classList.remove('pulse');
-    void cartbarEl.offsetWidth; // reinicia la animación
-    cartbarEl.classList.add('pulse');
-  }
-  if(count === 0) cartbarEl.classList.remove('pulse');
-  lastCartCount = count;
-
   // Si el carrito es solo de Congelados/Merch (retiro o envío coordinado), "para servir/llevar"
   // no tiene sentido: se esconde el selector y no se exige para poder enviar el pedido.
   const cartIds = Object.keys(cart);
@@ -1217,7 +663,7 @@ function updateBars(){
     const item = productForCartLine(id);
     return item && STORE_CATS.includes(item.cat);
   });
-  document.getElementById('modeFieldWrap').style.display = storeOnly ? 'none' : 'block';
+  document.getElementById('modeFieldWrap').style.display = storeOnly ? 'none' : '';
   const deliveryBtn = document.getElementById('btnDelivery');
   const deliveryHint = document.getElementById('deliveryHint');
   const deliveryFields = document.getElementById('deliveryFields');
@@ -1289,14 +735,16 @@ function updateBars(){
     if(mode === 'delivery' && deliveryOk && !addressOk) faltan.push('manzana y villa');
     if(payMethod === '') faltan.push('cómo pagas');
     if(cashActive && !cashOk) faltan.push('con cuánto pagas');
-    if(checkoutAttempted && faltan.length){
+    if(count === 0){
+      hint.textContent = 'Agrega un producto para continuar.';
+    } else if(faltan.length){
       const lista = faltan.length === 1
         ? faltan[0]
         : faltan.slice(0,-1).join(', ') + ' y ' + faltan[faltan.length-1];
       hint.textContent = 'Para continuar, completa ' + lista + '.';
       hint.style.display = 'block';
     } else {
-      hint.textContent = 'Tu pedido irá listo; solo tendrás que enviar el mensaje.';
+      hint.textContent = STAFF_MODE ? 'El pedido está listo para guardar.' : 'Tu pedido irá listo; solo tendrás que enviar el mensaje.';
       hint.style.display = 'block';
     }
   }
@@ -1327,12 +775,20 @@ function renderCartList(){
   const el = document.getElementById('cartList');
   const entries = Object.entries(cart);
   if(entries.length===0){
+    if(el.firstElementChild?.classList.contains('empty-cart')) return;
+    const devolverFoco = el.contains(document.activeElement);
     el.innerHTML = `<div class="empty-cart">
-      <img src="assets/image-09bd87cf7012da0b.png" alt="Clowder">
       Todavía no agregas nada
     </div>`;
+    if(devolverFoco) document.querySelector('#overlay .drawer-head button').focus({preventScroll:true});
     return;
   }
+  const firma = JSON.stringify(entries);
+  if(el.dataset.firma === firma && el.firstElementChild?.classList.contains('cart-row')) return;
+  const control = el.contains(document.activeElement) ? document.activeElement : null;
+  const filaAnterior = control?.closest('.cart-row')?.dataset.line;
+  const accion = control?.getAttribute('aria-label') || control?.textContent;
+  el.dataset.firma = firma;
   el.innerHTML = entries.map(([id,c])=>{
     const item = productForCartLine(id);
     const baseTotal = Math.round(item.price * 100) * c.qty / 100;
@@ -1348,27 +804,36 @@ function renderCartList(){
       ? `<div class="price-breakdown"><div><span>Precio base</span><b>$${baseTotal.toFixed(2)}</b></div><div><span>Extras</span><b>+$${extrasTotal.toFixed(2)}</b></div></div><strong class="price-total">Total $${(baseTotal + extrasTotal).toFixed(2)}</strong>`
       : `$${baseTotal.toFixed(2)}`;
     return `
-    <div class="cart-row">
+    <div class="cart-row" data-line="${escapeHtml(id)}" style="--c:${catColor(item.cat)}">
+      ${imagenCarta(item,c,'') || '<span></span>'}
       <div class="info">
         <div class="n">${c.qty}x ${escapeHtml(productLabel(item))}</div>
-        ${modifierChips.length ? `<div class="cart-modifiers">${modifierChips.join('')}</div>` : ''}
-        ${c.note ? `<div class="note">nota: ${escapeHtml(c.note)}</div>` : ''}
-        <div class="cart-line-actions"><div class="cart-line-quantity" role="group" aria-label="Cantidad de ${escapeHtml(productLabel(item))}"><button type="button" aria-label="Restar una unidad" onclick="changeQty('${id}', -1, true)">−</button><span aria-live="polite">${c.qty}</span><button type="button" aria-label="Agregar una unidad con las mismas modificaciones" onclick="changeQty('${id}', 1, true)">+</button></div>
-        <button type="button" class="rm" aria-label="Quitar ${escapeHtml(productLabel(item))} del pedido" title="Quitar producto" onclick="changeQty('${id}', -${c.qty}, true)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg></button></div>
-        <button type="button" class="cart-other-version" onclick="closeCart(); selectCat('${item.cat}');">Añadir con otra modificación</button>
+        ${c.qty === 1 ? '' : '<small>' + dineroCarta(unitPrice(id)) + ' por unidad</small>'}
       </div>
       <div class="price">${priceHtml}</div>
+      ${modifierChips.length ? `<div class="cart-modifiers">${modifierChips.join('')}</div>` : ''}
+      ${c.note ? `<div class="note">nota: ${escapeHtml(c.note)}</div>` : ''}
+      <div class="cart-line-actions"><div class="cart-line-quantity" role="group" aria-label="Cantidad de ${escapeHtml(productLabel(item))}"><button type="button" aria-label="Restar una unidad" onclick="changeQty('${id}', -1, true)">−</button><span aria-live="polite">${c.qty}</span><button type="button" aria-label="Agregar una unidad con las mismas modificaciones" onclick="changeQty('${id}', 1, true)">+</button></div>
+        <button type="button" class="rm" aria-label="Quitar ${escapeHtml(productLabel(item))} del pedido" title="Quitar producto" onclick="changeQty('${id}', -${c.qty}, true)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg></button></div>
+        <button type="button" class="cart-other-version" onclick="cambiarDesdePedido('${item.id}')">Añadir con otra modificación</button>
     </div>`;
   }).join('');
+  if(control){
+    const continua = [...el.children].find(fila => fila.dataset.line === filaAnterior);
+    const equivalente = continua && [...continua.querySelectorAll('button')].find(btn =>
+      (btn.getAttribute('aria-label') || btn.textContent) === accion);
+    (equivalente || el.querySelector('button'))?.focus({preventScroll:true});
+  }
 }
 
 // Foto ampliada: el diálogo conserva el foco y permite cerrar con Escape.
 const productPhotoDialog = document.createElement('dialog');
 productPhotoDialog.className = 'product-photo-dialog';
+productPhotoDialog.id = 'productPhotoDialog';
 productPhotoDialog.setAttribute('aria-label', 'Imagen ampliada');
 productPhotoDialog.innerHTML = '<button type="button" class="product-photo-close" aria-label="Cerrar foto">×</button><div class="product-photo-viewport" tabindex="0" role="region" aria-label="Imagen: pellizca o haz doble clic para ampliar; usa + y - con teclado"><img alt="" draggable="false"></div><p></p>';
 document.body.append(productPhotoDialog);
-productPhotoDialog.querySelector('.product-photo-close').addEventListener('click', () => productPhotoDialog.close());
+productPhotoDialog.querySelector('.product-photo-close').addEventListener('click', () => closeWindow('productPhotoDialog'));
 const photoViewport = productPhotoDialog.querySelector('.product-photo-viewport');
 const photoPointers = new Map();
 let photoScale = 1;
@@ -1432,62 +897,19 @@ function finishPhotoPointer(event){
 productPhotoDialog.addEventListener('close', () => {
   photoPointers.clear(); photoPinchDistance = 0; photoLastTap = 0;
 });
-productPhotoDialog.addEventListener('click', event => {
-  if (event.target === productPhotoDialog) productPhotoDialog.close();
-});
 function openMenuPhoto(thumb){
-  if(productPhotoDialog.open || !thumb.getAttribute('src')) return;
+  if(productPhotoDialog.open || !thumb?.getAttribute('src')) return;
   const photo = productPhotoDialog.querySelector('img');
   photo.src = thumb.currentSrc || thumb.src;
   photo.alt = thumb.alt || 'Imagen de Clowder';
   productPhotoDialog.querySelector('p').textContent = photo.alt;
   setPhotoScale(1);
-  const viewport = productPhotoDialog.querySelector('.product-photo-viewport');
-  viewport.scrollTop = viewport.scrollLeft = 0;
-  productPhotoDialog.showModal();
+  openWindow('productPhotoDialog');
+  photoViewport.scrollTop = photoViewport.scrollLeft = 0;
 }
-// Attach to images themselves so photos inside category/promotion buttons open
-// the viewer without triggering the parent action. Carousel drag stays intact.
-const expandablePhotos = new WeakSet();
-function enablePhotoExpansion(root){
-  const images = root.matches?.('img') ? [root] : [...(root.querySelectorAll?.('img') || [])];
-  images.forEach(img => {
-    if(img.closest('.product-photo-dialog') || expandablePhotos.has(img)) return;
-    expandablePhotos.add(img);
-    img.setAttribute('role', 'button');
-    img.setAttribute('tabindex', '0');
-    img.setAttribute('aria-label', `Ampliar imagen: ${img.alt || img.closest('[aria-label]')?.getAttribute('aria-label') || 'Clowder'}`);
-    img.classList.add('expandable-photo');
-    img.addEventListener('click', event => {
-      event.preventDefault();
-      event.stopPropagation();
-      openMenuPhoto(img);
-    });
-    img.addEventListener('keydown', event => {
-      if(event.key !== 'Enter' && event.key !== ' ') return;
-      event.preventDefault();
-      event.stopPropagation();
-      openMenuPhoto(img);
-    });
-  });
-}
-enablePhotoExpansion(document);
-const photoExpansionObserver = new MutationObserver(records => {
-  records.forEach(record => record.addedNodes.forEach(node => {
-    if(node.nodeType === 1) enablePhotoExpansion(node);
-  }));
-});
-photoExpansionObserver.observe(document.body, {childList:true, subtree:true});
-
 document.getElementById('cartbar').addEventListener('click', openCart);
-document.addEventListener('keydown', event => {
-  if((event.key === 'Enter' || event.key === ' ') && event.target.matches('[role="button"]')){
-    event.preventDefault(); event.target.click();
-  }
-  if(event.key === 'Escape') document.querySelectorAll('.overlay.open').forEach(el => el.classList.remove('open'));
-});
-function openCart(){ document.getElementById('overlay').classList.add('open'); }
-function closeCart(){ document.getElementById('overlay').classList.remove('open'); }
+function openCart(){ openWindow('overlay'); }
+function closeCart(){ closeWindow('overlay'); }
 
 const BANKS = [
   { name: "Banco Pichincha",    number: "2202483405",  color: "#FAEF9A" },
@@ -1501,10 +923,10 @@ let currentAccountNumber = '';
 function renderBanks(){
   const el = document.getElementById('banksList');
   el.innerHTML = BANKS.map((b,i) => `
-    <div class="bank-row" role="button" tabindex="0" onclick="selectBank(${i})" id="bankRow-${i}">
+    <button type="button" class="bank-row" onclick="selectBank(${i})" id="bankRow-${i}">
       <span class="bank-dot" style="background:${b.color}"></span>
       <span>${b.name}</span>
-    </div>`).join('');
+    </button>`).join('');
 }
 function selectBank(i){
   const bank = BANKS[i];
@@ -1525,11 +947,11 @@ function copyAccountNumber(){
   } else {
     const ta = document.createElement('textarea');
     ta.value = currentAccountNumber;
-    document.body.appendChild(ta);
+    document.getElementById('paymentsOverlay').appendChild(ta);
     ta.select();
     let copied = false;
     try { copied = document.execCommand('copy'); } catch(e) {}
-    document.body.removeChild(ta);
+    ta.remove();
     if(copied) done();
     else btn.textContent = 'No se pudo copiar. Selecciona el número.';
   }
@@ -1537,13 +959,13 @@ function copyAccountNumber(){
 function openPayments(){
   renderBanks();
   document.getElementById('bankDetails').classList.remove('open');
-  document.getElementById('paymentsOverlay').classList.add('open');
+  openWindow('paymentsOverlay');
 }
-function closePayments(){ document.getElementById('paymentsOverlay').classList.remove('open'); }
+function closePayments(){ closeWindow('paymentsOverlay'); }
 
-function openGuide(){ document.getElementById('guideOverlay').classList.add('open'); }
+function openGuide(){ openWindow('guideOverlay'); }
 function closeGuide(){
-  document.getElementById('guideOverlay').classList.remove('open');
+  closeWindow('guideOverlay');
 }
 
 const DEFAULT_HOURS_TITLE = 'Horarios de atención';
@@ -1551,7 +973,7 @@ const DEFAULT_HOURS_NOTICE = 'Ahora estamos fuera del horario del menú completo
 function openHours(title = DEFAULT_HOURS_TITLE, notice = DEFAULT_HOURS_NOTICE){
   document.getElementById('hoursTitle').textContent = title;
   document.getElementById('hoursNotice').textContent = notice;
-  document.getElementById('hoursOverlay').classList.add('open');
+  openWindow('hoursOverlay');
 }
 function showClosedNotice(){ openHours(); }
 function itemDayNotice(item){
@@ -1583,7 +1005,7 @@ function showUnavailableNotice(id){
   }
   showClosedNotice();
 }
-function closeHours(){ document.getElementById('hoursOverlay').classList.remove('open'); }
+function closeHours(){ closeWindow('hoursOverlay'); }
 
 
 function setPay(p){
@@ -1662,7 +1084,7 @@ async function sendOrder(){
   if(!checkoutReady || document.getElementById('sendBtn').disabled){
     const missing = document.querySelector('#overlay .field-missing, #overlay .option-missing');
     missing?.focus();
-    missing?.scrollIntoView({block:'center', behavior:'smooth'});
+    missing?.scrollIntoView({block:'center', behavior:cartaQuieta() ? 'auto' : 'smooth'});
     return;
   }
   const name = document.getElementById('customerName').value.trim() || 'Sin nombre';
@@ -1822,6 +1244,7 @@ function completeOrder(){
   try { sessionStorage.removeItem('clowder_active_order_code'); } catch(e) {}
   cart = {};
   pendingOptions = {};
+  notasCarta.clear();
   lastAttemptFingerprint = '';
   checkoutAttempted = false;
   mode = '';
@@ -1910,13 +1333,6 @@ function repeatPreviousOrder(entry){
 if(orderHistory.some(entry => entry.code === currentOrderCode)) completeOrder();
 renderOrderHistory();
 
-// Prueba visible de emojis: si aqui se ven rombos, el navegador o la fuente es el problema.
-// Si se ven bien aqui pero rotos en WhatsApp, el problema es otro.
-(function(){
-  const el = document.getElementById('emojiCheck');
-  if(el) el.textContent = '\u{1F9FE}\u{1F464}\u{1F6D2}\u{2615}';
-})();
-
 /* Contador de visitas (Abacus, gratis y sin cuenta).
    Cuenta 1 por sesión, no por cada vez que se toca algo.
    Si el servicio falla, la app sigue funcionando igual. */
@@ -1942,72 +1358,27 @@ try {
   }
 } catch(e) {}
 refreshBirthday();
-let lastAvailability = '';
+let lastAvailability = availabilityKey();
+function availabilityKey(){
+  const time = businessTime();
+  return `${isDrinksOnlyDay()}:${isHalloweenDay()}:${time.day}:${isMenuOpenNow()}:${JSON.stringify(birthdayState())}:${MENU.map(item => isWithinAvailability(item)).join()}`;
+}
 function refreshAvailability(){
   if(sendingOrder || document.visibilityState !== 'visible' || document.activeElement?.matches('input,textarea,select')) return;
-  const time = businessTime();
-  const key = `${isDrinksOnlyDay()}:${isHalloweenDay()}:${time.day}:${isMenuOpenNow()}:${JSON.stringify(birthdayState())}:${MENU.map(item => isWithinAvailability(item)).join()}`;
+  const key = availabilityKey();
   if(key === lastAvailability) return;
   lastAvailability = key;
   cart = sanitizeCart(cart);
   refreshBirthday();
-  if(!visibleCats().includes(activeCat)){
-    categoryHome = true;
-    history.replaceState({...history.state, clowderMenu:true, category:null}, '', location.href);
-  }
-  applyMenuTheme();
-  renderCats();
   renderMenu();
   updateBars();
 }
 setInterval(refreshAvailability, 30000);
 document.addEventListener('visibilitychange', refreshAvailability);
-enableMouseDrag(document.getElementById('cats'));
-renderCats();
+iniciarHistorialCarta();
 renderMenu();
-
-// Reproduce la intro de temporada una vez al cargar y revela el menú al terminar.
-(function playIntroSplash(){
-  const splash = document.getElementById('introSplash');
-  const video = document.getElementById('introVideo');
-  if(!splash || !video) return;
-  const pinMenuToTop = () => {
-    window.scrollTo(0, 0);
-    document.documentElement.scrollTop = 0;
-    document.body.scrollTop = 0;
-    requestAnimationFrame(() => window.scrollTo(0, 0));
-  };
-  pinMenuToTop();
-  let dismissed = false;
-  let fallbackTimer;
-  const dismiss = () => {
-    if(dismissed) return;
-    dismissed = true;
-    clearTimeout(fallbackTimer);
-    video.pause();
-    pinMenuToTop();
-    const skipHadFocus = document.activeElement === document.getElementById('introSkip');
-    splash.inert = true;
-    splash.classList.add('is-done');
-    if(skipHadFocus){
-      const menu = document.getElementById('menu');
-      menu.setAttribute('tabindex', '-1');
-      menu.focus({ preventScroll:true });
-    }
-    window.setTimeout(() => splash.remove(), 850);
-  };
-  document.getElementById('introSkip').addEventListener('click', dismiss);
-  if(orderHistory.some(entry => entry.needsRecovery !== false) || window.matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData){
-    dismiss();
-    return;
-  }
-  video.addEventListener('ended', dismiss, { once:true });
-  video.addEventListener('error', dismiss, { once:true });
-  fallbackTimer = window.setTimeout(dismiss, 15000);
-  video.play().catch(dismiss);
-})();
 updateBars();
-syncHeaderCompact();
+iniciarMovimiento();
 
 // Instalación guiada: Android ofrece el aviso nativo; iPhone muestra los pasos de Safari.
 let deferredInstallPrompt = null;
@@ -2015,7 +1386,7 @@ const installToggle = document.getElementById('installToggle');
 const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
 function showInstallButton(){
-  if(installToggle && !isStandalone) installToggle.style.display = 'flex';
+  if(installToggle && !isStandalone) installToggle.hidden = false;
 }
 window.addEventListener('beforeinstallprompt', event => {
   event.preventDefault();
@@ -2028,15 +1399,17 @@ async function installApp(){
     deferredInstallPrompt.prompt();
     await deferredInstallPrompt.userChoice;
     deferredInstallPrompt = null;
-    if(installToggle) installToggle.style.display = 'none';
+    if(installToggle) installToggle.hidden = true;
     return;
   }
   if(isIOS){
     alert('Para instalar Clowder: toca Compartir y luego “Agregar a pantalla de inicio”.');
+  } else {
+    alert('Abre el menú del navegador y elige “Instalar” o “Agregar a pantalla de inicio”, si está disponible.');
   }
 }
 window.addEventListener('appinstalled', () => {
-  if(installToggle) installToggle.style.display = 'none';
+  if(installToggle) installToggle.hidden = true;
 });
 
 window.addEventListener('pagehide', persistOrderDraft);
@@ -2090,6 +1463,22 @@ setInterval(() => { if(document.visibilityState === 'visible') refreshPizzaAvail
 document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') refreshPizzaAvailability(); });
 window.addEventListener('online', refreshPizzaAvailability);
 
+function showStaffTicket(order, trigger){
+  const id = 'virtualTicket';
+  abrirCapa(id, () => {
+    ClowderTicket.show(order);
+    const ticket = document.getElementById(id);
+    ticket.setAttribute('aria-label','Ticket virtual');
+    ticket.oncancel = event => { event.preventDefault(); cerrarCapa(id); };
+    ticket.addEventListener('close', () => {
+      if(document.getElementById(id) === ticket && capasAbiertas.at(-1) === id) cerrarCapa(id);
+    });
+  }, () => {
+    document.getElementById(id)?.close();
+    trigger.focus({preventScroll:true});
+  });
+}
+
 async function saveStaffOrder(order){
  sendingOrder=true;
  const errorBox=document.getElementById('contactError');errorBox.hidden=true;
@@ -2108,8 +1497,8 @@ async function saveStaffOrder(order){
   confirmation.replaceChildren(document.createTextNode('Pedido '+order.code+' guardado por '+result.createdBy+'. Pendiente de cobro. '));
   const link=document.createElement('a');link.href='./maomao/';link.textContent='Volver a Mao Mao';confirmation.append(link);confirmation.classList.add('open');
   const saved={payload:{...order,createdBy:result.createdBy},status:'pending',created_at:result.createdAt};
-  const view=document.createElement('button');view.type='button';view.textContent='Ver ticket virtual';view.onclick=()=>ClowderTicket.show(saved);confirmation.append(view);
-  ClowderTicket.show(saved);
+  const view=document.createElement('button');view.type='button';view.textContent='Ver ticket virtual';view.onclick=()=>showStaffTicket(saved,view);confirmation.append(view);
+  showStaffTicket(saved,view);
  }catch(error){errorBox.textContent=(error.name==='TimeoutError'?'La conexión tardó demasiado. Puedes reintentar sin duplicar el pedido.':error.message)+' El pedido sigue guardado aquí.';errorBox.hidden=false;}
  finally{sendingOrder=false;updateBars();}
 }

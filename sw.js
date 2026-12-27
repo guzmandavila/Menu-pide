@@ -1,22 +1,23 @@
 // Cache names include the scope: another menu on this origin keeps its own data.
 const SCOPE_URL = new URL(self.registration.scope);
 const CACHE_PREFIX = `clowder-menu:${SCOPE_URL.pathname}:`;
-const SHELL_CACHE = `${CACHE_PREFIX}shell-v119`;
-const ASSET_CACHE = `${CACHE_PREFIX}assets-v119`;
+const SHELL_CACHE = `${CACHE_PREFIX}shell-v121`;
+const ASSET_CACHE = `${CACHE_PREFIX}assets-v121`;
 const INDEX_URL = new URL('index.html', SCOPE_URL).href;
 const CONFIG_URL = new URL('menu-config.json', SCOPE_URL).href;
 const MAX_RUNTIME_ASSETS = 80;
+const release = '20261227-ajustes';
+const editableURL = new URL('app.js?v=' + release, SCOPE_URL).href;
+const releaseFiles = ['app.js','carta.js','styles.css','order-ticket.js','order-ticket.css','manifest.webmanifest'];
+const releasePaths = releaseFiles.map(file => file + '?v=' + release);
+const releaseURLs = new Set(releasePaths.map(file => new URL(file,SCOPE_URL).href));
 const APP_SHELL = [
-  'index.html',
-  'app.js',
-  'order-ticket.js',
-  'order-ticket.css',
+  ...releasePaths,
   'contact-config.js',
-  'styles.css',
-  'manifest.webmanifest',
   'icons/clowder-icon-192-v9.png',
   'icons/clowder-icon-512-v9.png',
-  'fuentes/Doughie.ttf'
+  'fuentes/Doughie.ttf',
+  'evento/logo.webp'
 ];
 
 function isInScope(url) {
@@ -68,10 +69,15 @@ function isUsableResponse(response, kind) {
   return false;
 }
 
+async function matchesRelease(response) {
+  return (await response.clone().text()).startsWith(`/* Carta ${release} */`);
+}
+
 async function networkFirst(request, key, kind) {
   try {
     const response = await fetchFresh(request);
     if (isUsableResponse(response, kind)) {
+      if (key === editableURL && !(await matchesRelease(response))) throw new Error('Different menu release');
       if (kind === 'config') {
         const config = await response.clone().json();
         if (!config || typeof config !== 'object' || Array.isArray(config)) throw new Error('Invalid configuration');
@@ -107,8 +113,25 @@ async function refreshAsset(request, key, kind) {
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
+    const document = await fetchFresh(new Request(INDEX_URL));
+    if (!isUsableResponse(document, 'document')) throw new Error('Invalid menu document');
+    const markup = await document.clone().text();
+    if (!releasePaths.every(path => markup.includes(path + '"'))) {
+      throw new Error('Incomplete menu release');
+    }
+    // Download and validate the shell before making the installation available.
+    const entries = await Promise.all(APP_SHELL.map(async path => {
+      const url = new URL(path, SCOPE_URL).href;
+      const response = await fetchFresh(new Request(url));
+      if (!response.ok) throw new Error('Incomplete menu release');
+      if (/^(app\.js|carta\.js|styles\.css)\?/.test(path) && !(await matchesRelease(response))) {
+        throw new Error('Different menu release');
+      }
+      return [url, response];
+    }));
     const cache = await caches.open(SHELL_CACHE);
-    await cache.addAll(APP_SHELL.map(path => new Request(new URL(path, SCOPE_URL), { cache: 'reload' })));
+    await Promise.all(entries.map(([url, response]) => cache.put(url, response)));
+    await cache.put(INDEX_URL, document);
     await self.skipWaiting();
   })());
 });
@@ -144,7 +167,17 @@ self.addEventListener('fetch', event => {
   if (!isInScope(url)) return;
   const key = `${url.origin}${url.pathname}`;
   if (url.pathname === SCOPE_URL.pathname || key === INDEX_URL) {
-    event.respondWith(networkFirst(event.request, INDEX_URL, 'document'));
+    // Un documento se sirve junto con los scripts y estilos de su instalación.
+    event.respondWith(findCached(INDEX_URL).then(cached => cached || networkFirst(event.request, INDEX_URL, 'document')));
+    return;
+  }
+  if (url.href === editableURL) {
+    // Los cambios de catálogo conservan la versión y refrescan su copia sin conexión.
+    event.respondWith(networkFirst(event.request, url.href, 'script'));
+    return;
+  }
+  if (releaseURLs.has(url.href)) {
+    event.respondWith(findCached(url.href).then(cached => cached || fetchFresh(event.request)));
     return;
   }
   if (key === CONFIG_URL) {
