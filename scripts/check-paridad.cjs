@@ -76,7 +76,9 @@ async function ejecutar(browser,url,pedido,original){
         renderMenu();
       });
     }
-    for(const linea of lineas) await (original ? agregarOriginal : agregarCartaViva)(page,linea);
+    const cartaViva = await page.locator('#filtros').count() > 0;
+    if(cartaViva) await page.locator('#filtros').getByRole('button',{name:'Todo',exact:true}).click();
+    for(const linea of lineas) await (original && !cartaViva ? agregarOriginal : agregarCartaViva)(page,linea);
     await page.locator('#cartbar').click();
     await page.locator('#customerName').fill('Cliente de prueba');
     await page.locator({mesa:'#btnMesa',llevar:'#btnLlevar',delivery:'#btnDelivery'}[mode]).click();

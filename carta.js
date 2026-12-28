@@ -1,26 +1,71 @@
-/* Carta 20261227-carga */
+/* Carta 20261227-sorprendeme */
 /* Presentación de la carta. Los productos y las líneas del pedido viven en app.js. */
+const VERSION_CARTA = '20261227-sorprendeme';
 const FILTROS_CARTA = [
-  ['', 'Todo'], ['frio', 'Algo frío'], ['caliente', 'Algo caliente'],
-  ['cafe', 'Con café'], ['sincafe', 'Sin café'], ['dulce', 'Dulce'],
-  ['comer', 'Para comer'], ['3', 'Hasta $3']
+  ['frio', 'Algo frío'], ['caliente', 'Algo caliente'], ['sincafe', 'Sin café'],
+  ['comer', 'Para comer'], ['3', 'Hasta $3'], ['', 'Todo']
 ];
 const ETIQUETAS_CARTA = {
+  'jacks-o-lantern': ['frio','sincafe'], berrybloom: ['frio','sincafe'], 'blue-lemon': ['frio','sincafe'],
+  'pumpkin-spice-frio': ['frio','cafe'], 'pumpkin-spice-caliente': ['caliente','cafe'],
+  'strawberry-catpuccino': ['caliente','cafe'],
   vanilatte: ['frio','cafe'], 'milkishaki-fresa': ['frio','sincafe','dulce'],
   'milkishaki-salted-caramel': ['frio','sincafe','dulce'], 'milkishaki-nutella': ['frio','sincafe','dulce'],
   'ice-koffin': ['frio','cafe'], 'nara-sunset': ['frio','cafe'], nimbus: ['frio','cafe','dulce'],
   catpuccino: ['caliente','cafe'], 'cozy-claws': ['caliente','sincafe','dulce'],
   moccatto: ['caliente','cafe','dulce'], 'long-tail': ['caliente','cafe'], 'long-tail-suave': ['caliente','cafe'],
-  'long-tail-muy-suave': ['caliente','cafe'], 'doble-sippi': ['caliente','cafe'], affocato: ['cafe','dulce'],
+  'long-tail-muy-suave': ['caliente','cafe'], 'doble-sippi': ['caliente','cafe'], affocato: ['comer','cafe','dulce'],
   nekomatchalatte: ['frio','sincafe'], 'cupcake-chocolate-blanco': ['comer','dulce'],
   'mini-clowder-pizza-halloween': ['comer'], 'empanada-queso': ['comer'], 'empanada-pizza': ['comer'],
   'empanada-pollo': ['comer'], 'empanada-capresse': ['comer'], 'papas-fritas': ['comer']
 };
 const ETIQUETAS_CATEGORIA = {
-  'Bebidas Frías': ['frio','cafe'], 'Bebidas Calientes': ['caliente','cafe'],
+  'Bebidas Frías': ['frio'], 'Bebidas Calientes': ['caliente'],
   'Matcha': ['frio','sincafe'], 'Snack Dulce': ['comer','dulce'], 'Snack Sal': ['comer'],
-  'Combos': ['comer','cafe'], 'Bebida del Mes': ['cafe'], 'Congelados y Más': ['comer']
+  'Combos': ['comer','cafe'], 'Bebida del Mes': ['frio'], 'Congelados y Más': ['comer']
 };
+const PRIMERAS_SORPRESAS = {
+  'frio-cafe':'vanilatte', 'frio-sincafe':'milkishaki-fresa',
+  'caliente-cafe':'catpuccino', 'caliente-sincafe':'cozy-claws', comer:'empanada-queso'
+};
+const FRASES_SORPRESA = {
+  vanilatte:'Si quieres un café con leche bien frío, empieza con este latte.',
+  'milkishaki-fresa':'Si te gusta la fresa, pruébala en un batido con leche y helado.',
+  'milkishaki-salted-caramel':'Prueba el contraste del helado con el toque de sal del caramelo.',
+  'milkishaki-nutella':'Si te gusta el chocolate, aquí lo tienes con helado y bocados de brownie.',
+  'ice-koffin':'Prueba el espresso sobre hielo si prefieres tu café sin leche.',
+  'nara-sunset':'Si te gustan los sabores cítricos, prueba esta mezcla de naranja y café.',
+  nimbus:'Aquí puedes probar el espresso con leche y chocolate, bien frío.',
+  nekomatchalatte:'Empieza por este matcha si te provoca algo verde, suave y cremoso.',
+  catpuccino:'Prueba el espresso con leche y espuma suave.',
+  'cozy-claws':'Si te provoca algo calentito, prueba el cacao con leche.',
+  moccatto:'Pruébalo si te gusta combinar el café con cacao y leche caliente.',
+  'long-tail':'Si tomas café sin leche, empieza con este espresso diluido en agua caliente.',
+  'long-tail-suave':'Prueba el americano en intensidad suave.',
+  'long-tail-muy-suave':'Prueba el americano en intensidad muy suave.',
+  'doble-sippi':'Si te gusta el espresso, aquí tienes un doble shot.',
+  affocato:'Prueba el helado de vainilla Madagascar con un espresso doble.',
+  'cupcake-chocolate-blanco':'Prueba las chispas de chocolate con el buttercream de chocolate blanco.',
+  galleta:'Si te gustan las galletas crocantes por fuera y suaves por dentro, prueba estas de avena y almendra.',
+  'cake-cuadrito-limon':'Elige este cuadrito si te provoca un cake de limón.',
+  'cupcake-banana':'Pruébalo si te gusta el banano con chispas de chocolate.',
+  'mini-clowder-pizza-halloween':'Prueba el jamón Virginia y la mozzarella sobre masa delgada.',
+  'empanada-queso':'Si te gusta el queso, empieza por este hojaldre horneado y crocante.',
+  'empanada-pizza':'Prueba el hojaldre crocante con pomodoro, mozzarella y jamón.',
+  'empanada-pollo':'Prueba el hojaldre con pollo y salsa de vegetales.',
+  'empanada-capresse':'Prueba la mozzarella, el tomate y la albahaca con pesto.',
+  'papas-fritas':'Prueba las papas con la mayonesa de la casa.',
+  'jacks-o-lantern':'Prueba la dirty soda de Clowder si te provoca un sabor retro.',
+  berrybloom:'Si te provoca algo cítrico, prueba el limón con fresa y miel.',
+  'blue-lemon':'Prueba el limón con arándano y miel sobre hielo.'
+};
+const RESUMENES_SORPRESA = {
+  affocato:'Helado con espresso', 'empanada-queso':'Hojaldre de queso',
+  'empanada-pizza':'Hojaldre de pizza', 'empanada-pollo':'Hojaldre de pollo',
+  'empanada-capresse':'Hojaldre con mozzarella y tomate', galleta:'Galletas de avena y almendra',
+  'cake-cuadrito-limon':'Cake de limón', 'cupcake-banana':'Banano con chispas de chocolate'
+};
+const HUELLA_CARTA = '<svg viewBox="0 0 26 26" fill="currentColor" aria-hidden="true"><ellipse cx="13" cy="17.5" rx="6.5" ry="5.6"/><ellipse cx="4.6" cy="11.5" rx="2.7" ry="3.5"/><ellipse cx="10" cy="6.3" rx="2.7" ry="3.7"/><ellipse cx="16.4" cy="6.3" rx="2.7" ry="3.7"/><ellipse cx="21.6" cy="11.5" rx="2.7" ry="3.5"/></svg>';
 // El orden de la maqueta se aplica a los productos conocidos; los demás salen de MENU.
 const ORDEN_CARTA = [
   'vanilatte','milkishaki','ice-koffin','nara-sunset','nimbus','nekomatchalatte',
@@ -53,7 +98,7 @@ const capasCarta = new Map();
 const porId = id => document.getElementById(id);
 const dineroCarta = price => '$' + price.toFixed(2);
 const consultaMovimiento = matchMedia('(prefers-reduced-motion: reduce)');
-let filtroCarta = '';
+let filtroCarta = FILTROS_CARTA[0][0];
 let huellaCatalogo = '';
 let fichaActiva = null;
 let capasAbiertas = [];
@@ -142,9 +187,11 @@ function letrasCarta(texto){
   }).join('');
 }
 function etiquetasCarta(item){ return ETIQUETAS_CARTA[item.id] || ETIQUETAS_CATEGORIA[item.cat] || []; }
+function coincideProductoCarta(item, filtro){
+  return !filtro || (filtro === '3' ? item.price <= 3 : etiquetasCarta(item).includes(filtro));
+}
 function coincideCarta(fila, filtro){
-  return !filtro || fila.variantes.some(item => !item.soldOut && !item.comingSoon
-    && (filtro === '3' ? item.price <= 3 : etiquetasCarta(item).includes(filtro)));
+  return fila.variantes.some(item => !item.soldOut && !item.comingSoon && coincideProductoCarta(item,filtro));
 }
 function datosImagenCarta(item, opciones = {}){
   const [recorte, width, height, escala, redonda] = RECORTES_CARTA[item.id] || [null,440,440,.86,false];
@@ -168,16 +215,20 @@ function escogerVariante(fila){
   return disponibles.find(item => item.id === groupView[fila.grupo]) || disponibles[0] || fila.variantes[0];
 }
 function columnaCarta(item){
+  const etiquetas = etiquetasCarta(item);
+  if(etiquetas.includes('comer')) return etiquetas.includes('dulce') ? 'filas-dulce' : 'filas-salado';
   if(['Bebidas Frías','Matcha'].includes(item.cat)) return 'carta-frias';
   if(item.cat === 'Bebidas Calientes') return 'carta-calientes';
-  return 'carta-otros';
+  return etiquetas.includes('caliente') ? 'carta-calientes' : 'carta-frias';
 }
 
 function renderMenu(){
   refreshDrinksOnlyNotice();
+  if(porId('sorpresaDialog').open && sorpresa.item && !isItemOrderable(sorpresa.item)) recomendarSorpresa();
   const grupos = new Map();
+  const categorias = visibleCats();
   for(const item of MENU){
-    if(!visibleCats().includes(item.cat) || !isAllowedToday(item) || HIDDEN_ITEM_IDS.includes(item.id) || !isWithinAvailability(item)) continue;
+    if(!categorias.includes(item.cat) || !isAllowedToday(item) || HIDDEN_ITEM_IDS.includes(item.id) || !isWithinAvailability(item)) continue;
     const id = item.group || item.id;
     if(!grupos.has(id)) grupos.set(id, []);
     grupos.get(id).push(item);
@@ -313,10 +364,12 @@ function actualizarFilasCarta(){
 }
 
 function actualizarFiltrosCarta(){
+  porId('sorprendeme').parentElement.hidden = false;
   const filtros = porId('filtros');
   const activos = [...filasCarta.values()].filter(fila => !fila.pausada);
+  const disponibles = FILTROS_CARTA.filter(([id]) => !id || activos.some(fila => coincideCarta(fila,id)));
+  if(!disponibles.some(([id]) => id === filtroCarta)) filtroCarta = disponibles[0][0];
   for(const [id,texto] of FILTROS_CARTA){
-    const existe = !id || activos.some(fila => coincideCarta(fila,id));
     let boton = [...filtros.children].find(el => el.dataset.filter === id);
     if(!boton){
       boton = document.createElement('button');
@@ -326,12 +379,17 @@ function actualizarFiltrosCarta(){
       boton.onclick = () => elegirFiltro(id);
       filtros.append(boton);
     }
-    boton.hidden = !existe;
-    if(!existe && filtroCarta === id) filtroCarta = '';
+    boton.hidden = !disponibles.some(([disponible]) => disponible === id);
     boton.setAttribute('aria-pressed', String(id === filtroCarta));
   }
-  [...filtros.children].forEach(boton => boton.setAttribute('aria-pressed', String(boton.dataset.filter === filtroCarta)));
+  porId('menu').dataset.filter = filtroCarta;
   for(const fila of activos) fila.elemento.hidden = !coincideCarta(fila,filtroCarta);
+  for(const grupo of ['salado','dulce']){
+    const filas = porId('filas-' + grupo);
+    filas.parentElement.hidden = ![...filas.children].some(fila => !fila.hidden);
+    filas.previousElementSibling.hidden = filtroCarta !== '' && filtroCarta !== 'comer';
+  }
+  porId('carta-otros').hidden = porId('carta-salado').hidden && porId('carta-dulce').hidden;
   const pausados = [...filasCarta.values()].filter(fila => fila.pausada);
   porId('vuelvePronto').hidden = !pausados.length;
   porId('vuelvePronto').querySelector('summary').textContent = `Vuelve pronto (${pausados.reduce((n,fila) => n+fila.variantes.length,0)})`;
@@ -357,6 +415,136 @@ function cambiarDesdePedido(id){
   if(volviendo) cambioPendiente = () => openProduct(id);
   else openProduct(id);
 }
+
+function elegirVarianteCarta(fila, id){
+  if(fila.grupo) groupView[fila.grupo] = id;
+  fila.item = escogerVariante(fila);
+  fila.cantidad = Math.min(fila.cantidad,itemQuantityLimit(fila.item));
+}
+
+const sorpresa = {antojo:'', cafe:'', vistos:new Set(), item:null};
+function reiniciarSorpresa(){
+  sorpresa.antojo = '';
+  sorpresa.cafe = '';
+  sorpresa.vistos.clear();
+  sorpresa.item = null;
+  dibujarSorpresa('¿Qué se te antoja?', [
+    ['Algo frío', () => elegirAntojoSorpresa('frio')],
+    ['Algo caliente', () => elegirAntojoSorpresa('caliente')],
+    ['Algo de comer', () => elegirAntojoSorpresa('comer')]
+  ]);
+}
+function elegirAntojoSorpresa(antojo){
+  sorpresa.antojo = antojo;
+  if(antojo === 'comer') recomendarSorpresa();
+  else preguntarCafeSorpresa();
+}
+function preguntarCafeSorpresa(){
+  sorpresa.cafe = '';
+  sorpresa.vistos.clear();
+  sorpresa.item = null;
+  dibujarSorpresa('¿Con café o sin café?', [
+    ['Con café', () => recomendarSorpresa('cafe')],
+    ['Sin café', () => recomendarSorpresa('sincafe')],
+    ['Atrás', reiniciarSorpresa, 'sorpresa-enlace']
+  ]);
+}
+function dibujarSorpresa(titulo, botones, contenido = ''){
+  const dialogo = porId('sorpresaDialog');
+  const encabezado = porId('sorpresaTitulo');
+  const paso = porId('sorpresaPaso');
+  encabezado.textContent = titulo;
+  paso.innerHTML = contenido;
+  const acciones = document.createElement('div');
+  acciones.className = 'sorpresa-acciones';
+  for(const [texto, accion, clase] of botones){
+    const boton = document.createElement('button');
+    boton.type = 'button';
+    boton.textContent = texto;
+    if(clase) boton.className = clase;
+    boton.onclick = accion;
+    acciones.append(boton);
+  }
+  paso.append(acciones);
+  if(dialogo.open){
+    encabezado.focus({preventScroll:true});
+    dialogo.scrollTop = 0;
+  }
+}
+function perteneceSorpresa(item){
+  const etiquetas = etiquetasCarta(item);
+  return etiquetas.includes(sorpresa.antojo) && (!sorpresa.cafe || etiquetas.includes(sorpresa.cafe));
+}
+function opcionesSorpresa(){
+  const primera = PRIMERAS_SORPRESAS[[sorpresa.antojo,sorpresa.cafe].filter(Boolean).join('-')];
+  const candidatas = MENU.filter(item =>
+    !sorpresa.vistos.has(item.name) && perteneceSorpresa(item) && isItemOrderable(item));
+  return candidatas.find(item => item.id === primera) || candidatas[0];
+}
+function recomendarSorpresa(cafe = sorpresa.cafe){
+  const volver = sorpresa.antojo === 'comer' ? reiniciarSorpresa : preguntarCafeSorpresa;
+  sorpresa.cafe = cafe;
+  const item = opcionesSorpresa();
+  sorpresa.item = item;
+  if(!item){
+    dibujarSorpresa('Hoy no hay más opciones aquí', [['Elegir otro antojo', reiniciarSorpresa],
+      ...(volver === reiniciarSorpresa ? [] : [['Atrás', volver, 'sorpresa-enlace']])]);
+    return;
+  }
+  sorpresa.vistos.add(item.name);
+  const foto = datosImagenCarta(item);
+  const resumen = RESUMENES_SORPRESA[item.id] || item.classic || RESUMENES_CARTA[item.id];
+  const motivo = FRASES_SORPRESA[item.id] || item.desc || '';
+  const botones = [['Lo quiero', quererSorpresa, 'sorpresa-principal']];
+  if(opcionesSorpresa()) botones.push(['Otra opción', () => recomendarSorpresa()]);
+  if(volver !== reiniciarSorpresa) botones.push(['Atrás', volver, 'sorpresa-enlace']);
+  botones.push(['Empezar de nuevo', reiniciarSorpresa, 'sorpresa-enlace']);
+  dibujarSorpresa(item.name, botones, `
+    ${foto.src ? `<div class="sorpresa-foto ${foto.redonda ? 'foto-redonda' : ''}" style="--c:${catColor(item.cat)}">
+      ${imagenCarta(item, {}, item.name)}
+      <span class="sorpresa-rastro" aria-hidden="true">${HUELLA_CARTA}</span>
+      <span class="sorpresa-rastro" aria-hidden="true">${HUELLA_CARTA}</span>
+    </div>` : ''}
+    <div class="sorpresa-resumen">
+      ${resumen ? `<p>${escapeHtml(resumen)}</p>` : ''}
+      <strong>${dineroCarta(item.price)}</strong>
+    </div>
+    ${motivo ? `<p class="sorpresa-motivo">${escapeHtml(motivo)}</p>` : ''}`);
+  const imagen = porId('sorpresaPaso').querySelector('img');
+  imagen?.decode().then(() => {
+    if(imagen.isConnected && porId('sorpresaDialog').open) caerCarta(imagen);
+  }).catch(() => {});
+}
+function quererSorpresa(){
+  const item = sorpresa.item;
+  if(!isItemOrderable(item)){
+    recomendarSorpresa();
+    return;
+  }
+  renderMenu();
+  const fila = filasCarta.get(item.group || item.id);
+  if(!fila || fila.pausada){
+    recomendarSorpresa();
+    return;
+  }
+  closeWindow('sorpresaDialog');
+  cambioPendiente = () => {
+    if(!coincideProductoCarta(item,filtroCarta)){
+      elegirFiltro(FILTROS_CARTA.find(([id]) => id && coincideProductoCarta(item,id))?.[0] ?? '');
+    }
+    elegirVarianteCarta(fila,item.id);
+    if(fichaActiva === fila){
+      dibujarFicha(fila);
+      actualizarFilaCarta(fila);
+      fila.nombre.focus();
+    } else abrirFicha(fila,fila.nombre);
+  };
+}
+porId('sorprendeme').querySelector('.sorpresa-huella').innerHTML = HUELLA_CARTA;
+porId('sorprendeme').onclick = () => {
+  reiniciarSorpresa();
+  openWindow('sorpresaDialog');
+};
 
 function abrirFicha(fila, disparador){
   if(fichaActiva === fila){ cerrarCapa(fila.clave); return; }
@@ -503,9 +691,7 @@ function elegirOpcionCarta(fila,boton){
   const {option,value} = boton.dataset;
   if(boton.getAttribute('aria-pressed') === 'true') return;
   if(option === 'variante'){
-    groupView[fila.grupo] = value;
-    fila.item = escogerVariante(fila);
-    fila.cantidad = Math.min(fila.cantidad,itemQuantityLimit(fila.item));
+    elegirVarianteCarta(fila,value);
     dibujarFicha(fila);
     [...fila.panel.querySelectorAll('[data-option="variante"]')].find(el => el.dataset.value === value)?.focus({preventScroll:true});
     actualizarFilaCarta(fila);
@@ -591,7 +777,8 @@ function premiarCarta(origen,fila){
     huella.className = 'huella';
     huella.setAttribute('aria-hidden','true');
     huella.style.cssText = `left:${r.left+r.width/2}px;top:${r.top+r.height*.4}px`;
-    huella.innerHTML = `<svg viewBox="0 0 26 26" fill="${i%2?'#fff':color}" stroke="#000" stroke-width="1.4"><ellipse cx="13" cy="17.5" rx="6.5" ry="5.6"/><ellipse cx="4.6" cy="11.5" rx="2.7" ry="3.5"/><ellipse cx="10" cy="6.3" rx="2.7" ry="3.7"/><ellipse cx="16.4" cy="6.3" rx="2.7" ry="3.7"/><ellipse cx="21.6" cy="11.5" rx="2.7" ry="3.5"/></svg>`;
+    huella.style.color = i%2 ? '#fff' : color;
+    huella.innerHTML = HUELLA_CARTA;
     const angulo = Math.PI*(1.05+.9*i/8), distancia = 70+Math.random()*60;
     const x = Math.cos(angulo)*distancia, y = Math.sin(angulo)*distancia;
     document.body.append(huella);

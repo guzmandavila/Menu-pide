@@ -84,6 +84,11 @@ Las pruebas cubren carrito, importes, horarios, configuración del contacto y ca
 
 La extracción de imágenes base64 es opcional: `python3 scripts/extract-inline-images.py --check` muestra el ahorro posible en `index.html`; sin `--check` extrae los archivos y sustituye las referencias. Conserva los bytes originales y puede ejecutarse de nuevo sin duplicarlos.
 
+## Sorpréndeme
+
+Cambia la primera recomendación de cada camino en `PRIMERAS_SORPRESAS` de `carta.js`, usando el ID de `MENU`.
+Edita las frases por ID en `FRASES_SORPRESA` y marca las bebidas nuevas con o sin café en `ETIQUETAS_CARTA`.
+
 ## Publicar y verificar
 
 Desde la rama `main`, revisa `git status --short` y `git diff`. Añade solo los archivos de tu cambio; para un cambio de contacto:

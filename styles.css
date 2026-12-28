@@ -1,4 +1,4 @@
-/* Carta 20261227-carga */
+/* Carta 20261227-sorprendeme */
 @font-face{font-family:Doughie;src:url(fuentes/Doughie.ttf);font-display:swap}
 *{box-sizing:border-box}
 html{background:#000;-webkit-text-size-adjust:100%;scroll-padding-top:calc(68px + env(safe-area-inset-top));scroll-padding-bottom:calc(94px + env(safe-area-inset-bottom))}
@@ -15,6 +15,11 @@ a{color:inherit}
 .carta-cabecera{padding:max(16px,env(safe-area-inset-top)) var(--ir) 6px var(--il);display:flex;justify-content:space-between;align-items:center;gap:12px}
 .carta-cabecera img{width:clamp(72px,23vw,140px);height:auto}
 .carta-cabecera h1{font-size:clamp(25px,7.7vw,84px);white-space:nowrap}
+.carta-sorpresa{padding:4px var(--ir) 6px var(--il)}
+#sorprendeme{display:inline-flex;min-height:52px;align-items:center;justify-content:center;gap:10px;padding:0 22px;border-radius:30px;background:#faef9a;color:#000;font:400 24px/1 Doughie,sans-serif}
+#sorprendeme:active{transform:scale(.97)}
+.sorpresa-huella{width:24px;height:24px;transform:rotate(-15deg)}
+.sorpresa-huella svg,.sorpresa-rastro svg{display:block;width:100%;height:100%}
 .letra{display:inline-block;white-space:pre}
 #filtros{position:sticky;top:env(safe-area-inset-top);z-index:10;background:#000;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:10px var(--ir) 10px var(--il)}
 #filtros::-webkit-scrollbar{display:none}
@@ -22,6 +27,7 @@ a{color:inherit}
 #filtros button:active{transform:scale(.92)}
 #filtros button[aria-pressed=true]{background:#fff;color:#000}
 .carta-columna{min-width:0}
+.carta-grupo-titulo{padding:12px var(--ir) 8px var(--il);font-size:30px}
 .carta-fila{position:relative;container-type:inline-size;overflow:hidden;color:var(--c);border-bottom:3px solid #000}
 .carta-fila button,#overlay button{-webkit-tap-highlight-color:transparent}
 .carta-fila.abierta{color:#000}
@@ -86,6 +92,7 @@ a{color:inherit}
 @keyframes vapor{0%{transform:translateY(60%) scaleY(.4)}40%{opacity:.95;transform:translate(6px,10%) scaleY(1) skewX(12deg)}100%{opacity:0;transform:translate(-6px,-45%) scaleY(1.3) skewX(-14deg)}}
 .huella,.vuelo{position:fixed;pointer-events:none;z-index:30}
 .huella{width:26px;height:26px;margin:-13px}
+.huella svg{stroke:#000;stroke-width:1.4}
 .vuelo{object-fit:contain}
 #vuelvePronto{margin:14px var(--ir) 4px var(--il)}
 #vuelvePronto summary,.order-history summary{min-height:44px;padding:10px 0;cursor:pointer;font-weight:600}
@@ -111,6 +118,22 @@ body:has(dialog[open]){overflow:hidden}
 .drawer-head{display:flex;gap:10px;justify-content:space-between;align-items:center}
 .drawer-head h2{font-size:38px}
 .drawer-head button,.product-photo-close{font-size:28px;line-height:1}
+#sorpresaDialog .drawer-head{margin-bottom:10px}
+#sorpresaTitulo{font-size:clamp(26px,7.8vw,38px);overflow-wrap:anywhere}
+#sorpresaTitulo:focus{outline:none;box-shadow:none}
+.sorpresa-foto{position:relative;display:grid;place-items:center;overflow:hidden;background:var(--c);min-height:140px;height:min(34vh,295px);height:clamp(140px,34dvh,295px)}
+.sorpresa-foto img{width:auto;height:90%;max-width:86%;object-fit:contain;position:absolute;bottom:4%}
+.sorpresa-foto.foto-redonda img{height:74%;max-width:74%;bottom:auto;object-fit:cover}
+.sorpresa-rastro{--giro:-24deg;position:absolute;width:27px;left:15%;top:61%;transform:rotate(var(--giro));opacity:.55;animation:rastro .5s .34s backwards}
+.sorpresa-rastro + .sorpresa-rastro{--giro:24deg;width:21px;left:auto;right:13%;top:32%;animation-delay:.52s}
+@keyframes rastro{from{opacity:0;transform:rotate(var(--giro)) scale(.35)}to{opacity:.55;transform:rotate(var(--giro))}}
+.sorpresa-resumen{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:10px 0 4px;font-weight:600}
+.sorpresa-resumen strong{margin-left:auto;font-size:18px}
+.sorpresa-motivo{margin-bottom:6px}
+.sorpresa-acciones{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:8px}
+.sorpresa-acciones button{flex:1 1 100%;border:2px solid #000;border-radius:24px;font-weight:600;padding:0 14px}
+.sorpresa-acciones .sorpresa-principal{background:#000;color:#fff;min-height:48px}
+.sorpresa-acciones .sorpresa-enlace{flex:1 1 auto;border:0;text-decoration:underline;text-underline-offset:3px;font-weight:400;padding:0 6px}
 .fields,.fields>div,.fields label{display:grid;gap:8px;min-width:0}
 .fields{gap:16px}
 .fields label{font-weight:600}
@@ -169,14 +192,18 @@ body:has(dialog[open]){overflow:hidden}
 .product-photo-dialog.is-zoomed .product-photo-viewport{cursor:grab}
 .product-photo-dialog p{text-align:center;margin-top:8px}
 @media(max-width:359px){#filtros button{padding:0 12px;font-size:15px}.fila-titulo{font-size:clamp(27px,10.4cqw,34px)}.pie-carta img{width:90px}}
+@media(max-width:659px){#sorprendeme{width:100%}}
 @media(min-width:660px){
-  .carta-columnas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(12px,2vw,28px);align-items:start;padding-right:env(safe-area-inset-right)}
+  .carta-columnas{--espacio-columnas:clamp(12px,2vw,28px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--espacio-columnas);align-items:start;padding-right:env(safe-area-inset-right)}
   #carta-comida{grid-column:1/-1}
-  #carta-otros{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(12px,2vw,28px);align-items:start}
+  #carta-otros{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--espacio-columnas);align-items:start}
   .carta-cabecera{padding-top:max(20px,env(safe-area-inset-top))}
   .carta-cabecera h1{font-size:clamp(46px,8.4vw,84px)}
   .cartbar{left:auto;right:var(--ir);transform:translateY(150%)}
   .cartbar.show{transform:translateY(0)}
+  #menu:is([data-filter="frio"],[data-filter="caliente"]) .carta-columnas > .carta-columna{display:contents}
+  #menu:is([data-filter="frio"],[data-filter="caliente"]) :is(#vuelvePronto,#preview-footer){grid-column:1/-1}
+  #menu[data-filter="comer"] .carta-columnas{display:block}
 }
 @media(min-width:800px){dialog:where(.overlay,.about-dialog){margin:auto;padding:20px}}
 @media(min-width:1080px){
@@ -184,6 +211,10 @@ body:has(dialog[open]){overflow:hidden}
   .carta-columnas{grid-template-columns:repeat(3,minmax(0,1fr))}
   #carta-comida{grid-column:auto}
   #carta-otros{display:block}
+  #menu[data-filter="comer"] #carta-otros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  #menu[data-filter="comer"] #carta-salado{grid-column:span 2;min-width:0}
+  #menu[data-filter="comer"] #filas-salado{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--espacio-columnas);align-items:start}
+  #menu[data-filter="comer"] .carta-grupo-titulo{font-size:clamp(50px,3.6vw,66px)}
   .carta-cabecera h1{font-size:clamp(76px,7.6vw,132px)}
 }
 @media(max-height:480px){.carta-cabecera{padding-top:max(8px,env(safe-area-inset-top))}.carta-cabecera img{width:78px}.carta-cabecera h1{font-size:clamp(25px,5.4vw,40px)}}

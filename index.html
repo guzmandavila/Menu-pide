@@ -19,7 +19,7 @@ function recuperarCarta(){
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Clowder Coffee House - Pedidos">
-<link rel="manifest" href="manifest.webmanifest?v=20261227-carga">
+<link rel="manifest" href="manifest.webmanifest?v=20261227-sorprendeme">
 <link rel="apple-touch-icon" sizes="192x192" href="icons/clowder-icon-192-v9.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Clowder Coffee House · Arma tu pedido">
@@ -36,9 +36,9 @@ function recuperarCarta(){
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&amp;display=swap" rel="stylesheet">
 <link rel="preload" href="fuentes/Doughie.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="preload" href="./app.js?v=20261227-carga" as="script">
-<link rel="stylesheet" href="./styles.css?v=20261227-carga" onerror="recuperarCarta()">
-<link rel="stylesheet" href="./order-ticket.css?v=20261227-carga">
+<link rel="preload" href="./app.js?v=20261227-sorprendeme" as="script">
+<link rel="stylesheet" href="./styles.css?v=20261227-sorprendeme" onerror="recuperarCarta()">
+<link rel="stylesheet" href="./order-ticket.css?v=20261227-sorprendeme">
 </head>
 <body>
 <aside id="cartaActualizacion" class="drinks-only-notice" hidden role="status">
@@ -88,13 +88,28 @@ function recuperarCarta(){
   </form>
   <p id="birthdayGiftInstructions" hidden>Transfiere el valor elegido a una de nuestras cuentas y adjunta tu comprobante en WhatsApp. <a id="birthdayReceipt" data-whatsapp target="_blank" rel="noopener">Enviar comprobante</a>. Abrir WhatsApp no confirma el aporte.</p>
 </section>
+<div class="carta-sorpresa" hidden>
+  <button id="sorprendeme" type="button" aria-haspopup="dialog" aria-controls="sorpresaDialog" aria-expanded="false">
+    <span aria-hidden="true" class="sorpresa-huella"></span>
+    Sorpréndeme
+  </button>
+</div>
 <nav id="filtros" aria-label="Filtrar por antojo"></nav>
 <main id="menu" aria-label="Carta">
   <div class="carta-columnas">
     <div id="carta-frias" class="carta-columna"></div>
     <div id="carta-calientes" class="carta-columna"></div>
     <div id="carta-comida" class="carta-columna">
-      <div id="carta-otros" class="carta-columna"></div>
+      <div id="carta-otros" class="carta-columna">
+        <div id="carta-salado">
+          <h2 class="carta-grupo-titulo">Salado</h2>
+          <div id="filas-salado" class="carta-columna"></div>
+        </div>
+        <div id="carta-dulce">
+          <h2 class="carta-grupo-titulo">Dulce</h2>
+          <div id="filas-dulce" class="carta-columna"></div>
+        </div>
+      </div>
       <details id="vuelvePronto" hidden>
         <summary>Vuelve pronto</summary>
         <div id="carta-pausados" class="carta-columna"></div>
@@ -122,6 +137,13 @@ function recuperarCarta(){
   <div id="orderHistoryList"></div>
 </details>
 
+<dialog id="sorpresaDialog" class="overlay" aria-labelledby="sorpresaTitulo">
+  <div class="drawer-head">
+    <h2 id="sorpresaTitulo" tabindex="-1" autofocus></h2>
+    <button type="button" aria-label="Cerrar" onclick="closeWindow('sorpresaDialog')">✕</button>
+  </div>
+  <div id="sorpresaPaso"></div>
+</dialog>
 
 <dialog id="aboutApp" class="about-dialog" aria-labelledby="aboutAppTitle">
   <div class="drawer-head"><h2 id="aboutAppTitle">Acerca de esta app</h2><button type="button" aria-label="Cerrar" onclick="closeWindow('aboutApp')">✕</button></div>
@@ -279,11 +301,12 @@ function recuperarCarta(){
 </dialog>
 
 <script src="./contact-config.js"></script>
-<script src="./order-ticket.js?v=20261227-carga"></script>
-<script src="./carta.js?v=20261227-carga" onerror="recuperarCarta()"></script>
+<script src="./order-ticket.js?v=20261227-sorprendeme"></script>
+<script src="./carta.js?v=20261227-sorprendeme" onerror="recuperarCarta()"></script>
 <script>
 // Se escribe en orden para que la carta esté lista con la página; sin carta.js no se toca el pedido guardado.
-if(typeof dibujarFicha === 'function') document.write('<script src="./app.js?v=20261227-carga" onerror="recuperarCarta()"><\/script>');
+if(typeof VERSION_CARTA !== 'undefined' && VERSION_CARTA === '20261227-sorprendeme') document.write('<script src="./app.js?v=20261227-sorprendeme" onerror="recuperarCarta()"><\/script>');
+else recuperarCarta();
 </script>
 </body>
 </html>

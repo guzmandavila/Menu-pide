@@ -89,7 +89,10 @@ async function fixture(options = {}) {
 
 async function useFixture(run, options) {
   const f = await fixture(options);
-  try { await run(f); } finally { await f.close(); }
+  try {
+    await f.page.locator('#filtros [data-filter=""]').click();
+    await run(f);
+  } finally { await f.close(); }
 }
 
 async function prepare(page, options = {}) {
@@ -730,7 +733,7 @@ test('Halloween: mini de $3 independiente del lote agotado, bebidas y pedido cor
 test('Tema negro fijo: mañana, tarde, noche y navegación de categorías', () => useFixture(async ({page}) => {
   for(const time of ['2026-10-31T08:00:00-05:00','2026-10-31T17:00:00-05:00','2026-10-31T23:00:00-05:00','2026-11-01T08:00:00-05:00']) {
     await page.evaluate(time => {window.__setTestTime(time);refreshAvailability();}, time);
-    for(const category of ['comer','frio','dulce']) {
+    for(const category of ['comer','frio','caliente']) {
       await page.locator('#filtros [data-filter="' + category + '"]').click();
       assert.equal(await page.evaluate(() => document.body.classList.contains('light-theme')), false);
       assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(0, 0, 0)');
