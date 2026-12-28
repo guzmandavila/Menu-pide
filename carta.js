@@ -1,4 +1,4 @@
-/* Carta 20261227-ajustes */
+/* Carta 20261227-carga */
 /* Presentación de la carta. Los productos y las líneas del pedido viven en app.js. */
 const FILTROS_CARTA = [
   ['', 'Todo'], ['frio', 'Algo frío'], ['caliente', 'Algo caliente'],

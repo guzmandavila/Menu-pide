@@ -1,4 +1,4 @@
-/* Carta 20261227-ajustes */
+/* Carta 20261227-carga */
 // El acceso del personal se verifica en el servidor antes de guardar un pedido.
 const STAFF_MODE = new URLSearchParams(location.search).get('staff') === '1';
 let staffSession = null;

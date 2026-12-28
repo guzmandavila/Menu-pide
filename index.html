@@ -19,7 +19,7 @@ function recuperarCarta(){
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Clowder Coffee House - Pedidos">
-<link rel="manifest" href="manifest.webmanifest?v=20261227-ajustes">
+<link rel="manifest" href="manifest.webmanifest?v=20261227-carga">
 <link rel="apple-touch-icon" sizes="192x192" href="icons/clowder-icon-192-v9.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Clowder Coffee House · Arma tu pedido">
@@ -36,8 +36,9 @@ function recuperarCarta(){
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&amp;display=swap" rel="stylesheet">
 <link rel="preload" href="fuentes/Doughie.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="./styles.css?v=20261227-ajustes" onerror="recuperarCarta()">
-<link rel="stylesheet" href="./order-ticket.css?v=20261227-ajustes">
+<link rel="preload" href="./app.js?v=20261227-carga" as="script">
+<link rel="stylesheet" href="./styles.css?v=20261227-carga" onerror="recuperarCarta()">
+<link rel="stylesheet" href="./order-ticket.css?v=20261227-carga">
 </head>
 <body>
 <aside id="cartaActualizacion" class="drinks-only-notice" hidden role="status">
@@ -278,15 +279,11 @@ function recuperarCarta(){
 </dialog>
 
 <script src="./contact-config.js"></script>
-<script src="./order-ticket.js?v=20261227-ajustes"></script>
-<script src="./carta.js?v=20261227-ajustes" onerror="recuperarCarta()"></script>
-<script data-app="./app.js?v=20261227-ajustes">
-if(typeof dibujarFicha === 'function'){
-  const app = document.createElement('script');
-  app.src = document.currentScript.dataset.app;
-  app.onerror = recuperarCarta;
-  document.head.append(app);
-}
+<script src="./order-ticket.js?v=20261227-carga"></script>
+<script src="./carta.js?v=20261227-carga" onerror="recuperarCarta()"></script>
+<script>
+// Se escribe en orden para que la carta esté lista con la página; sin carta.js no se toca el pedido guardado.
+if(typeof dibujarFicha === 'function') document.write('<script src="./app.js?v=20261227-carga" onerror="recuperarCarta()"><\/script>');
 </script>
 </body>
 </html>

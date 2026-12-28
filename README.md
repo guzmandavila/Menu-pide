@@ -29,7 +29,7 @@ Esto funciona en páginas que ya cargaron este código. Una página antigua que 
 
 Edita `MENU` en `app.js`. Cambia `price` para actualizar un precio, usa `soldOut:true` para marcar un producto agotado y quita esa propiedad para volver a habilitarlo. Los productos nuevos con un `id` único aparecen en la carta al recargar con conexión, si su categoría y horario los permiten.
 
-Para cambiar un precio basta editar `app.js` y recargar con conexión, también en un teléfono con el menú instalado. Lo mismo aplica al stock y a los productos nuevos. Conserva el comentario de versión al principio de `app.js` y deja las versiones actuales de los recursos y del service worker. Sin conexión se usa la última copia guardada y el borrador permanece en el dispositivo.
+Para cambiar un precio basta editar `app.js` y recargar con conexión, también en un teléfono con el menú instalado. Lo mismo aplica al stock y a los productos nuevos. No cambies las versiones de los recursos ni del service worker. Si se borra por error el comentario de versión de la primera línea de `app.js`, los cambios se ven igual. Sin conexión se usa la última copia guardada y el borrador permanece en el dispositivo.
 
 ## Dónde editar el resto
 

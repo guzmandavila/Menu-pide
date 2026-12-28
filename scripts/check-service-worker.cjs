@@ -146,6 +146,13 @@ function harness() {
   assert.equal(await (await sw.request(appURL)).response.text(), editado);
   sw.setNetwork(async () => asset('/* Carta nueva */', 'text/javascript'));
   assert.equal(await (await sw.request(appURL)).response.text(), editado, 'un app.js de otro despliegue no reemplaza el catálogo');
+  sw.setNetwork(async () => asset('const otro = 1;', 'text/javascript'));
+  assert.equal(await (await sw.request(appURL)).response.text(), editado, 'un archivo sin catálogo no reemplaza el guardado');
+  const sinComentario = 'const MENU = [{price:4}];';
+  sw.setNetwork(async () => asset(sinComentario, 'text/javascript'));
+  assert.equal(await (await sw.request(appURL)).response.text(), sinComentario, 'sin comentario de versión, el cambio de precio se ve');
+  sw.setNetwork(async () => asset(editado, 'text/javascript'));
+  await sw.request(appURL);
   sw.setNetwork(async () => { throw new Error('offline'); });
   assert.equal(await (await sw.request(appURL)).response.text(), editado, 'se conserva el último catálogo válido sin conexión');
 

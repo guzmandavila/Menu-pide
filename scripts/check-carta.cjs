@@ -442,8 +442,8 @@ async function actualizacion(browser,anterior,shellInstalado){
       try {
         await actualizacion(browser,path.resolve(directorio),shellInstalado);
         correctos++;
-        console.log(`PASS Actualización v${version} → v121: recuperación, recarga sin conexión y borrador conservado`);
-      } catch(error){ console.error(`FAIL Actualización v${version} → v121\n` + error.stack); }
+        console.log(`PASS Actualización v${version} → v122: recuperación, recarga sin conexión y borrador conservado`);
+      } catch(error){ console.error(`FAIL Actualización v${version} → v122\n` + error.stack); }
     }
   } finally {
     await browser?.close();

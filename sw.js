@@ -1,12 +1,12 @@
 // Cache names include the scope: another menu on this origin keeps its own data.
 const SCOPE_URL = new URL(self.registration.scope);
 const CACHE_PREFIX = `clowder-menu:${SCOPE_URL.pathname}:`;
-const SHELL_CACHE = `${CACHE_PREFIX}shell-v121`;
-const ASSET_CACHE = `${CACHE_PREFIX}assets-v121`;
+const SHELL_CACHE = `${CACHE_PREFIX}shell-v122`;
+const ASSET_CACHE = `${CACHE_PREFIX}assets-v122`;
 const INDEX_URL = new URL('index.html', SCOPE_URL).href;
 const CONFIG_URL = new URL('menu-config.json', SCOPE_URL).href;
 const MAX_RUNTIME_ASSETS = 80;
-const release = '20261227-ajustes';
+const release = '20261227-carga';
 const editableURL = new URL('app.js?v=' + release, SCOPE_URL).href;
 const releaseFiles = ['app.js','carta.js','styles.css','order-ticket.js','order-ticket.css','manifest.webmanifest'];
 const releasePaths = releaseFiles.map(file => file + '?v=' + release);
@@ -73,11 +73,19 @@ async function matchesRelease(response) {
   return (await response.clone().text()).startsWith(`/* Carta ${release} */`);
 }
 
+// app.js se edita a mano: si se borra o se mueve el comentario de versión, el catálogo sigue valiendo.
+// Solo se rechaza cuando el comentario dice otra versión o el archivo no trae el catálogo.
+async function isUsableCatalog(response) {
+  const text = await response.clone().text();
+  const version = text.match(/^\s*\/\* Carta (\S+) \*\//m);
+  return version ? version[1] === release : /^const MENU\s*=/m.test(text);
+}
+
 async function networkFirst(request, key, kind) {
   try {
     const response = await fetchFresh(request);
     if (isUsableResponse(response, kind)) {
-      if (key === editableURL && !(await matchesRelease(response))) throw new Error('Different menu release');
+      if (key === editableURL && !(await isUsableCatalog(response))) throw new Error('Different menu release');
       if (kind === 'config') {
         const config = await response.clone().json();
         if (!config || typeof config !== 'object' || Array.isArray(config)) throw new Error('Invalid configuration');
@@ -124,7 +132,8 @@ self.addEventListener('install', event => {
       const url = new URL(path, SCOPE_URL).href;
       const response = await fetchFresh(new Request(url));
       if (!response.ok) throw new Error('Incomplete menu release');
-      if (/^(app\.js|carta\.js|styles\.css)\?/.test(path) && !(await matchesRelease(response))) {
+      if (url === editableURL ? !(await isUsableCatalog(response))
+        : /^(carta\.js|styles\.css)\?/.test(path) && !(await matchesRelease(response))) {
         throw new Error('Different menu release');
       }
       return [url, response];
