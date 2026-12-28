@@ -427,7 +427,7 @@ async function actualizacion(browser,anterior,shellInstalado){
       assert.ok(await enFoco(disparador));
       assert.equal(await disparador.getAttribute('aria-expanded'),'false');
     });
-    await probar('El resultado anima el recorte y las huellas solo con movimiento activado',async page => {
+    await probar('El resultado anima el recorte solo con movimiento activado',async page => {
       await ruta(page,'Algo frío','Con café');
       assert.equal(await page.evaluate(() => document.getElementById('sorpresaPaso').getAnimations({subtree:true}).length),0);
       await page.keyboard.press('Escape');
@@ -438,8 +438,7 @@ async function actualizacion(browser,anterior,shellInstalado){
       await boton(page,'Con café').click();
       await page.waitForFunction(() => {
         const foto = document.querySelector('.sorpresa-foto');
-        return foto.querySelector('img').getAnimations().length > 0 &&
-          [...foto.querySelectorAll('.sorpresa-rastro')].every(el => el.getAnimations().length > 0);
+        return foto.querySelector('img').getAnimations().length > 0;
       });
     });
     await probar('Filtros por etiqueta y precio base, catálogo nuevo y colores reactivados',async page => {
@@ -762,8 +761,8 @@ async function actualizacion(browser,anterior,shellInstalado){
       try {
         await actualizacion(browser,path.resolve(directorio),shellInstalado);
         correctos++;
-        console.log(`PASS Actualización v122 → v123 (${escenario}): recuperación, recarga sin conexión y borrador conservado`);
-      } catch(error){ console.error(`FAIL Actualización v122 → v123 (${escenario})\n` + error.stack); }
+        console.log(`PASS Actualización v122 → v124 (${escenario}): recuperación, recarga sin conexión y borrador conservado`);
+      } catch(error){ console.error(`FAIL Actualización v122 → v124 (${escenario})\n` + error.stack); }
     }
   } finally {
     await browser?.close();

@@ -1,6 +1,6 @@
-/* Carta 20261227-sorprendeme */
+/* Carta 20261228-sinpatita */
 /* Presentación de la carta. Los productos y las líneas del pedido viven en app.js. */
-const VERSION_CARTA = '20261227-sorprendeme';
+const VERSION_CARTA = '20261228-sinpatita';
 const FILTROS_CARTA = [
   ['frio', 'Algo frío'], ['caliente', 'Algo caliente'], ['sincafe', 'Sin café'],
   ['comer', 'Para comer'], ['3', 'Hasta $3'], ['', 'Todo']
@@ -65,7 +65,6 @@ const RESUMENES_SORPRESA = {
   'empanada-capresse':'Hojaldre con mozzarella y tomate', galleta:'Galletas de avena y almendra',
   'cake-cuadrito-limon':'Cake de limón', 'cupcake-banana':'Banano con chispas de chocolate'
 };
-const HUELLA_CARTA = '<svg viewBox="0 0 26 26" fill="currentColor" aria-hidden="true"><ellipse cx="13" cy="17.5" rx="6.5" ry="5.6"/><ellipse cx="4.6" cy="11.5" rx="2.7" ry="3.5"/><ellipse cx="10" cy="6.3" rx="2.7" ry="3.7"/><ellipse cx="16.4" cy="6.3" rx="2.7" ry="3.7"/><ellipse cx="21.6" cy="11.5" rx="2.7" ry="3.5"/></svg>';
 // El orden de la maqueta se aplica a los productos conocidos; los demás salen de MENU.
 const ORDEN_CARTA = [
   'vanilatte','milkishaki','ice-koffin','nara-sunset','nimbus','nekomatchalatte',
@@ -502,8 +501,6 @@ function recomendarSorpresa(cafe = sorpresa.cafe){
   dibujarSorpresa(item.name, botones, `
     ${foto.src ? `<div class="sorpresa-foto ${foto.redonda ? 'foto-redonda' : ''}" style="--c:${catColor(item.cat)}">
       ${imagenCarta(item, {}, item.name)}
-      <span class="sorpresa-rastro" aria-hidden="true">${HUELLA_CARTA}</span>
-      <span class="sorpresa-rastro" aria-hidden="true">${HUELLA_CARTA}</span>
     </div>` : ''}
     <div class="sorpresa-resumen">
       ${resumen ? `<p>${escapeHtml(resumen)}</p>` : ''}
@@ -540,7 +537,6 @@ function quererSorpresa(){
     } else abrirFicha(fila,fila.nombre);
   };
 }
-porId('sorprendeme').querySelector('.sorpresa-huella').innerHTML = HUELLA_CARTA;
 porId('sorprendeme').onclick = () => {
   reiniciarSorpresa();
   openWindow('sorpresaDialog');
@@ -755,7 +751,6 @@ function premiarCarta(origen,fila){
   if(origen instanceof HTMLImageElement && !origen.complete) return;
   const r = origen.getBoundingClientRect();
   const b = porId('cartbar').getBoundingClientRect();
-  const color = fichaActiva === fila ? '#000' : catColor(fila.item.cat);
   const destinoY = innerHeight - Math.max(12, parseFloat(getComputedStyle(porId('cartbar')).bottom)) - b.height/2;
   const destinoX = b.left + 30;
   if(origen instanceof HTMLImageElement){
@@ -771,23 +766,6 @@ function premiarCarta(origen,fila){
     ],{duration:620,easing:'cubic-bezier(.3,.7,.3,1)'});
     if(a) a.onfinish = a.oncancel = () => vuelo.remove();
     else vuelo.remove();
-  }
-  for(let i=0;i<9;i++){
-    const huella = document.createElement('span');
-    huella.className = 'huella';
-    huella.setAttribute('aria-hidden','true');
-    huella.style.cssText = `left:${r.left+r.width/2}px;top:${r.top+r.height*.4}px`;
-    huella.style.color = i%2 ? '#fff' : color;
-    huella.innerHTML = HUELLA_CARTA;
-    const angulo = Math.PI*(1.05+.9*i/8), distancia = 70+Math.random()*60;
-    const x = Math.cos(angulo)*distancia, y = Math.sin(angulo)*distancia;
-    document.body.append(huella);
-    const a = animarCarta(huella,[
-      {transform:'scale(.2)'},{transform:`translate(${x}px,${y}px) rotate(${x/2}deg)`,opacity:1,offset:.55},
-      {transform:`translate(${x*1.25}px,${y+90}px) scale(.6) rotate(${x}deg)`,opacity:0}
-    ],{duration:900,easing:'cubic-bezier(.1,.8,.3,1)'});
-    if(a) a.onfinish = a.oncancel = () => huella.remove();
-    else huella.remove();
   }
   saltarCarta(origen);
   animarCarta(porId('cartCount'),[{transform:'none'},{transform:'scale(1.5) rotate(-12deg)'},{transform:'none'}],{duration:300,delay:560});
