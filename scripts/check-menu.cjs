@@ -663,7 +663,7 @@ test('Confirmación pide datos solo al continuar y conserva validaciones', () =>
 test('Transferencia sin banco, papelera y colores de leche', () => useFixture(async ({page}) => {
  await page.evaluate(()=>{changeQty('catpuccino',1);setMilk('moccatto','almendra');changeQty('moccatto',1);openCart();document.getElementById('customerName').value='Prueba';setMode('mesa');paymentBank='';setPay('transferencia');});
  assert.equal(await page.locator('#paymentBank').count(),0);
- assert.equal(await page.locator('#bankField a').getAttribute('href'),'https://clowder.cafe/pagos/');
+ assert.equal(await page.evaluate(()=>MenuContact.value.paymentsUrl),'https://clowder.cafe/pagos/');
  assert.equal(await page.evaluate(()=>checkoutReady),true);
  assert.equal(await page.locator('.milk-chip-deslactosada').count(),1);
  assert.equal(await page.locator('.milk-chip-almendra').count(),1);

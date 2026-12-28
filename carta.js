@@ -1,6 +1,6 @@
-/* Carta 20261228-sinpatita */
+/* Carta 20261228-volver */
 /* Presentación de la carta. Los productos y las líneas del pedido viven en app.js. */
-const VERSION_CARTA = '20261228-sinpatita';
+const VERSION_CARTA = '20261228-volver';
 const FILTROS_CARTA = [
   ['frio', 'Algo frío'], ['caliente', 'Algo caliente'], ['sincafe', 'Sin café'],
   ['comer', 'Para comer'], ['3', 'Hasta $3'], ['', 'Todo']
@@ -110,7 +110,13 @@ const cartaQuieta = () => movimientoGuardado === null || movimientoGuardado === 
 const estadoCapas = () => ({...history.state, cartaCapas: capasAbiertas});
 
 function iniciarHistorialCarta(){
-  history.replaceState({...history.state, cartaCapas:[]}, '');
+  const desplazamientoPedido = history.state?.cartaDesdePagos;
+  const restaurarPedido = performance.getEntriesByType('navigation')[0]?.type === 'back_forward'
+    && Number.isFinite(desplazamientoPedido) && history.state.cartaCapas?.at(-1) === 'overlay';
+  const destino = new URL(location.href);
+  const abrirPedido = destino.searchParams.get('pedido') === '1';
+  if(abrirPedido) destino.searchParams.delete('pedido');
+  history.replaceState({...history.state, cartaDesdePagos:restaurarPedido ? desplazamientoPedido : null, cartaCapas:[]}, '', destino);
   addEventListener('popstate', event => {
     volviendo = false;
     const nuevas = (event.state?.cartaCapas || []).filter(id => capasCarta.has(id));
@@ -131,18 +137,23 @@ function iniciarHistorialCarta(){
       cerrarCapa(fichaActiva.clave);
     }
   });
+  if(cartCount() && (restaurarPedido || abrirPedido)){
+    openWindow('overlay', restaurarPedido);
+    if(restaurarPedido) porId('overlay').scrollTop = desplazamientoPedido;
+  }
 }
 
-function abrirCapa(id, abrir, cerrar){
+function abrirCapa(id, abrir, cerrar, restaurar = false){
   if(volviendo){
-    cambioPendiente = () => abrirCapa(id, abrir, cerrar);
+    cambioPendiente = () => abrirCapa(id, abrir, cerrar, restaurar);
     return;
   }
   if(capasAbiertas.includes(id)) return;
   capasCarta.set(id, {abrir,cerrar});
   if(abrir() === false) return;
   capasAbiertas.push(id);
-  history.pushState(estadoCapas(), '');
+  if(restaurar) history.replaceState(estadoCapas(), '');
+  else history.pushState(estadoCapas(), '');
 }
 
 function cerrarCapa(id){
@@ -153,7 +164,7 @@ function cerrarCapa(id){
   history.back();
 }
 
-function openWindow(id){
+function openWindow(id, restaurar = false){
   const dialog = porId(id);
   if(!dialog || dialog.open) return;
   const disparador = document.activeElement;
@@ -175,7 +186,7 @@ function openWindow(id){
     control?.setAttribute('aria-expanded','false');
     if(disparador?.isConnected) disparador.focus({preventScroll:true});
     else if(id === 'overlay') porId('filtros').querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
-  });
+  }, restaurar);
 }
 function closeWindow(id){ cerrarCapa(id); }
 

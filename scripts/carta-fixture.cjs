@@ -26,10 +26,11 @@ async function host(root){
   await new Promise((resolve,reject) => server.once('error',reject).listen(0,'127.0.0.1',resolve));
   return { url:`http://127.0.0.1:${server.address().port}/`, close:() => new Promise(resolve => server.close(resolve)) };
 }
-async function launch(){
+async function launch({bfcache = false} = {}){
   return chromium.launch({
     headless:true,
     executablePath:process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+    ignoreDefaultArgs:bfcache ? ['--disable-back-forward-cache'] : undefined,
     args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost']
   });
 }

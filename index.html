@@ -19,7 +19,7 @@ function recuperarCarta(){
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Clowder Coffee House - Pedidos">
-<link rel="manifest" href="manifest.webmanifest?v=20261228-sinpatita">
+<link rel="manifest" href="manifest.webmanifest?v=20261228-volver">
 <link rel="apple-touch-icon" sizes="192x192" href="icons/clowder-icon-192-v9.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Clowder Coffee House · Arma tu pedido">
@@ -36,9 +36,9 @@ function recuperarCarta(){
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&amp;display=swap" rel="stylesheet">
 <link rel="preload" href="fuentes/Doughie.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="preload" href="./app.js?v=20261228-sinpatita" as="script">
-<link rel="stylesheet" href="./styles.css?v=20261228-sinpatita" onerror="recuperarCarta()">
-<link rel="stylesheet" href="./order-ticket.css?v=20261228-sinpatita">
+<link rel="preload" href="./app.js?v=20261228-volver" as="script">
+<link rel="stylesheet" href="./styles.css?v=20261228-volver" onerror="recuperarCarta()">
+<link rel="stylesheet" href="./order-ticket.css?v=20261228-volver">
 </head>
 <body>
 <aside id="cartaActualizacion" class="drinks-only-notice" hidden role="status">
@@ -273,7 +273,7 @@ function recuperarCarta(){
           <button id="btnEfectivo" onclick="setPay('efectivo')">Efectivo</button>
           <button id="btnTransfer" onclick="setPay('transferencia')">Transferencia</button>
         </div>
-        <p id="bankField" class="transfer-accounts" hidden>Elige la cuenta que prefieras en <a href="https://clowder.cafe/pagos/" target="_blank" rel="noopener">ver cuentas para transferir ↗</a>.</p>
+        <p id="bankField" class="transfer-accounts" hidden>Elige la cuenta que prefieras en <a href="./pagos/">ver cuentas para transferir</a>.</p>
         <div class="cash-change" id="cashChange">
           <label>¿Con cuánto pagas?
             <input type="number" id="cashAmount" inputmode="decimal" min="0.01" step="0.01" placeholder="Ej. 10.00" oninput="updateBars()">
@@ -300,11 +300,11 @@ function recuperarCarta(){
 </dialog>
 
 <script src="./contact-config.js"></script>
-<script src="./order-ticket.js?v=20261228-sinpatita"></script>
-<script src="./carta.js?v=20261228-sinpatita" onerror="recuperarCarta()"></script>
+<script src="./order-ticket.js?v=20261228-volver"></script>
+<script src="./carta.js?v=20261228-volver" onerror="recuperarCarta()"></script>
 <script>
 // Se escribe en orden para que la carta esté lista con la página; sin carta.js no se toca el pedido guardado.
-if(typeof VERSION_CARTA !== 'undefined' && VERSION_CARTA === '20261228-sinpatita') document.write('<script src="./app.js?v=20261228-sinpatita" onerror="recuperarCarta()"><\/script>');
+if(typeof VERSION_CARTA !== 'undefined' && VERSION_CARTA === '20261228-volver') document.write('<script src="./app.js?v=20261228-volver" onerror="recuperarCarta()"><\/script>');
 else recuperarCarta();
 </script>
 </body>

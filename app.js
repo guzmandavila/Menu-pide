@@ -1,10 +1,11 @@
-/* Carta 20261228-sinpatita */
+/* Carta 20261228-volver */
 // El acceso del personal se verifica en el servidor antes de guardar un pedido.
 const STAFF_MODE = new URLSearchParams(location.search).get('staff') === '1';
 let staffSession = null;
 try { staffSession = JSON.parse(sessionStorage.getItem('clowder_staff_session') || 'null'); } catch {}
 const ORDER_DRAFT_KEY = STAFF_MODE ? 'clowder_staff_draft_' + (staffSession?.user || 'sin-sesion') : 'clowder_order_draft';
-const draftStorage = STAFF_MODE ? sessionStorage : localStorage;
+let draftStorage;
+try { draftStorage = STAFF_MODE ? sessionStorage : localStorage; } catch {}
 if(STAFF_MODE){
  const wrap=document.createElement('div'),label=document.createElement('label'),input=document.createElement('input');
  label.textContent='Teléfono del cliente (opcional)';label.htmlFor='staffCustomerPhone';input.id='staffCustomerPhone';input.type='tel';input.autocomplete='tel';input.placeholder='09XXXXXXXX o +593…';input.className='name-input';input.addEventListener('input',()=>{input.setCustomValidity('');persistOrderDraft();});
@@ -910,6 +911,13 @@ function openMenuPhoto(thumb){
 document.getElementById('cartbar').addEventListener('click', openCart);
 function openCart(){ openWindow('overlay'); }
 function closeCart(){ closeWindow('overlay'); }
+const enlaceCuentas = document.querySelector('#bankField a');
+if(STAFF_MODE) enlaceCuentas.setAttribute('href', './pagos/?staff=1');
+enlaceCuentas.addEventListener('click', event => {
+  if(event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  persistOrderDraft();
+  history.replaceState({...history.state, cartaDesdePagos:document.getElementById('overlay').scrollTop}, '');
+});
 
 const BANKS = [
   { name: "Banco Pichincha",    number: "2202483405",  color: "#FAEF9A" },
@@ -1375,9 +1383,9 @@ function refreshAvailability(){
 }
 setInterval(refreshAvailability, 30000);
 document.addEventListener('visibilitychange', refreshAvailability);
-iniciarHistorialCarta();
 renderMenu();
 updateBars();
+iniciarHistorialCarta();
 iniciarMovimiento();
 
 // Instalación guiada: Android ofrece el aviso nativo; iPhone muestra los pasos de Safari.

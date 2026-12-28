@@ -1,12 +1,12 @@
 // Cache names include the scope: another menu on this origin keeps its own data.
 const SCOPE_URL = new URL(self.registration.scope);
 const CACHE_PREFIX = `clowder-menu:${SCOPE_URL.pathname}:`;
-const SHELL_CACHE = `${CACHE_PREFIX}shell-v124`;
-const ASSET_CACHE = `${CACHE_PREFIX}assets-v124`;
+const SHELL_CACHE = `${CACHE_PREFIX}shell-v125`;
+const ASSET_CACHE = `${CACHE_PREFIX}assets-v125`;
 const INDEX_URL = new URL('index.html', SCOPE_URL).href;
 const CONFIG_URL = new URL('menu-config.json', SCOPE_URL).href;
 const MAX_RUNTIME_ASSETS = 80;
-const release = '20261228-sinpatita';
+const release = '20261228-volver';
 const editableURL = new URL('app.js?v=' + release, SCOPE_URL).href;
 const releaseFiles = ['app.js','carta.js','styles.css','order-ticket.js','order-ticket.css','manifest.webmanifest'];
 const releasePaths = releaseFiles.map(file => file + '?v=' + release);

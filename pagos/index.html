@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Pagos · Clowder</title>
 <meta name="description" content="Consulta las cuentas bancarias de Clowder Coffee House para pagar tu pedido.">
 <link rel="canonical" href="https://clowder.cafe/pagos/">
@@ -36,16 +36,46 @@
 
   body{
     margin:0;
-    min-height:100vh;
-    display:flex;
-    justify-content:center;
-    align-items:flex-start;
-    padding:24px;
+    height:100vh;
+    height:100dvh;
+    display:grid;
+    grid-template-rows:auto minmax(0, 1fr);
     background:var(--cream);
     font-family:'Nunito', ui-sans-serif, sans-serif;
     color:var(--ink);
     position:relative;
-    overflow-x:hidden;
+    overflow:hidden;
+  }
+
+  .barra-retorno{
+    position:relative;
+    z-index:1;
+    text-align:center;
+    padding:calc(8px + env(safe-area-inset-top, 0px))
+      max(12px, env(safe-area-inset-right, 0px)) 8px
+      max(12px, env(safe-area-inset-left, 0px));
+  }
+  .retorno{
+    display:inline-flex;
+    align-items:center;
+    min-height:44px;
+    padding:8px 18px;
+    border-radius:999px;
+    background:#f6e3d5;
+    color:var(--ink);
+    font-weight:800;
+  }
+  .retorno:focus-visible{
+    outline:2px solid var(--ink);
+    outline-offset:3px;
+  }
+  .contenido-pagos{
+    position:relative;
+    display:flex;
+    justify-content:center;
+    overflow:auto;
+    padding:12px max(24px, env(safe-area-inset-right, 0px))
+      calc(24px + env(safe-area-inset-bottom, 0px)) max(24px, env(safe-area-inset-left, 0px));
   }
 
   .blob{
@@ -229,6 +259,10 @@
   <div class="blob one"></div>
   <div class="blob two"></div>
 
+  <nav class="barra-retorno" aria-label="Regreso a la carta">
+    <a id="retorno" class="retorno" href="../">Ver la carta</a>
+  </nav>
+  <main class="contenido-pagos">
   <div class="card">
     <div class="brand">
       <div class="logo-badge">
@@ -264,8 +298,84 @@
 
     <div class="footer-note">Gracias por tu compra</div>
   </div>
+  </main>
 
 <script>
+  const retorno = document.getElementById('retorno');
+  const carta = new URL('../', location.href);
+  const personal = new URLSearchParams(location.search).get('staff') === '1';
+  if (personal) carta.searchParams.set('staff', '1');
+
+  function tienePedido(){
+    try {
+      const sesion = personal && JSON.parse(sessionStorage.getItem('clowder_staff_session'));
+      const clave = personal ? 'clowder_staff_draft_' + (sesion?.user || 'sin-sesion') : 'clowder_order_draft';
+      const borrador = JSON.parse((personal ? sessionStorage : localStorage).getItem(clave));
+      const productos = borrador?.cart;
+      return productos && typeof productos === 'object' && !Array.isArray(productos)
+        && Object.values(productos).some(linea => Number.isInteger(linea?.qty) && linea.qty > 0);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function actualizarRetorno(){
+    const pedido = tienePedido();
+    const destino = new URL(carta);
+    if (pedido) destino.searchParams.set('pedido', '1');
+    retorno.href = destino.href;
+    retorno.textContent = pedido ? '← Volver a mi pedido' : 'Ver la carta';
+    return pedido;
+  }
+
+  // La versión anterior puede seguir sirviendo su carta desde la caché.
+  async function actualizarCartaGuardada(){
+    if (!navigator.serviceWorker?.controller) return;
+    const registro = await navigator.serviceWorker.getRegistration(carta.href);
+    if (!registro) return;
+    await registro.update();
+    const worker = registro.installing || registro.waiting;
+    if (!worker) return;
+    await new Promise(resolve => {
+      const revisar = () => {
+        if (worker.state !== 'activated' && worker.state !== 'redundant') return;
+        worker.removeEventListener('statechange', revisar);
+        resolve();
+      };
+      worker.addEventListener('statechange', revisar);
+      revisar();
+    });
+  }
+
+  let saliendo = false;
+  actualizarRetorno();
+  addEventListener('pageshow', () => {
+    saliendo = false;
+    actualizarRetorno();
+  });
+  retorno.addEventListener('click', async event => {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (saliendo) return;
+    saliendo = true;
+    const pedido = actualizarRetorno();
+    const origen = new URL(document.referrer || location.href);
+    const desdeCarta = origen.origin === carta.origin
+      && [carta.pathname, carta.pathname + 'index.html'].includes(origen.pathname)
+      && (origen.searchParams.get('staff') === '1') === personal;
+    if (pedido && desdeCarta && history.length > 1) {
+      history.back();
+      return;
+    }
+    if (pedido && navigator.serviceWorker?.controller) {
+      let espera;
+      try {
+        await Promise.race([actualizarCartaGuardada(), new Promise(resolve => { espera = setTimeout(resolve, 4000); })]);
+      } catch (_) {} finally { clearTimeout(espera); }
+    }
+    location.replace(retorno.href);
+  });
+
   const BANKS = [
     { name: "Banco Pichincha",     number: "2202483405",  color: "var(--amarillo)",  deep: "#a98a1f" },
     { name: "Banco Guayaquil",     number: "0017821771",  color: "var(--terracota)", deep: "#a85a34" },
