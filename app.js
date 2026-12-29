@@ -1,4 +1,4 @@
-/* Carta 20261228-volver */
+/* Carta 20261228-giro */
 // El acceso del personal se verifica en el servidor antes de guardar un pedido.
 const STAFF_MODE = new URLSearchParams(location.search).get('staff') === '1';
 let staffSession = null;

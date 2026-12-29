@@ -18,7 +18,10 @@ async function redLocal(context, sitio){
     return new URL(solicitud.url()).origin === new URL(sitio.url).origin && solicitud.method() === 'GET'
       ? route.continue() : route.abort();
   });
-  await context.addInitScript(() => localStorage.setItem('clowder_seen_guide','1'));
+  await context.addInitScript(() => {
+    localStorage.setItem('clowder_seen_guide','1');
+    if(localStorage.getItem('clowder_movimiento') === null) localStorage.setItem('clowder_movimiento','0');
+  });
 }
 async function editarCatalogoInstalado(browser){
   const actual = path.resolve(__dirname,'..');

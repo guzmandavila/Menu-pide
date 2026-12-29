@@ -65,6 +65,8 @@ async function fixture(browser,url,options={}){
     await context.grantPermissions(['geolocation']);
     await context.setGeolocation({latitude:-2.1765,longitude:-79.896});
   }
+  // Carta quieta para medir sin animaciones; la carta real se mueve por defecto.
+  if(!options.motion) await context.addInitScript(() => { if(localStorage.getItem('clowder_movimiento') === null) localStorage.setItem('clowder_movimiento','0'); });
   const orders = [];
   await context.route('**/*', async route => {
     const request = route.request(), target = new URL(request.url());

@@ -28,6 +28,7 @@ async function fixture(options = {}) {
     viewport: { width: 390, height: 844 }, reducedMotion:'reduce', locale: 'es-EC', timezoneId: 'America/Guayaquil',
     serviceWorkers: 'block',
   });
+  if(!options.motion) await context.addInitScript(() => { if(localStorage.getItem('clowder_movimiento') === null) localStorage.setItem('clowder_movimiento','0'); });
   await context.addInitScript(({ time, draft }) => {
     let currentTime = new globalThis.Date(time).getTime();
     const RealDate = globalThis.Date;
@@ -306,19 +307,19 @@ test('Las promociones de categoría se conservan sin crear vídeos, fotos ni con
   assert.ok(await page.locator('#menu-group-empanada').isVisible());
 }));
 
-test('El movimiento reducido bloquea las animaciones, permite activarlas y recuerda el ajuste', () => useFixture(async ({page}) => {
+test('La carta se mueve por defecto, también con movimiento reducido, y recuerda si se quita', () => useFixture(async ({page}) => {
   await page.emulateMedia({reducedMotion:'reduce'});
+  await page.reload();
+  await page.waitForFunction(() => document.getAnimations().length > 0);
+  assert.equal(await page.evaluate(() => localStorage.getItem('clowder_movimiento')),null);
+  await page.getByRole('button',{name:'Quitar movimiento'}).click();
+  await page.reload();
   const boton = page.getByRole('button',{name:'Activar movimiento'});
   await boton.waitFor();
   assert.equal(await page.evaluate(() => document.getAnimations().length),0);
   await boton.click();
   assert.equal(await page.evaluate(() => localStorage.getItem('clowder_movimiento')),'1');
-  await page.reload();
-  await page.getByRole('button',{name:'Quitar movimiento'}).click();
-  await page.reload();
-  await page.getByRole('button',{name:'Activar movimiento'}).waitFor();
-  assert.equal(await page.evaluate(() => document.getAnimations().length),0);
-}));
+}, {motion:true}));
 
 test('Un recurso retirado del carrusel no se solicita y su fila de comida sigue visible', () => useFixture(async ({page}) => {
   let solicitudes = 0;

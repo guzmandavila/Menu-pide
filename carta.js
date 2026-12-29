@@ -1,6 +1,6 @@
-/* Carta 20261228-volver */
+/* Carta 20261228-giro */
 /* Presentación de la carta. Los productos y las líneas del pedido viven en app.js. */
-const VERSION_CARTA = '20261228-volver';
+const VERSION_CARTA = '20261228-giro';
 const FILTROS_CARTA = [
   ['frio', 'Algo frío'], ['caliente', 'Algo caliente'], ['sincafe', 'Sin café'],
   ['comer', 'Para comer'], ['3', 'Hasta $3'], ['', 'Todo']
@@ -96,7 +96,6 @@ const notasCarta = new Map();
 const capasCarta = new Map();
 const porId = id => document.getElementById(id);
 const dineroCarta = price => '$' + price.toFixed(2);
-const consultaMovimiento = matchMedia('(prefers-reduced-motion: reduce)');
 let filtroCarta = FILTROS_CARTA[0][0];
 let huellaCatalogo = '';
 let fichaActiva = null;
@@ -105,8 +104,8 @@ let volviendo = false;
 let cambioPendiente = null;
 let movimientoGuardado;
 try { movimientoGuardado = localStorage.getItem('clowder_movimiento'); } catch {}
-const cartaQuieta = () => movimientoGuardado === null || movimientoGuardado === undefined
-  ? consultaMovimiento.matches : movimientoGuardado === '0';
+// La carta se mueve por defecto en todos los equipos; solo la aquieta «Quitar movimiento».
+const cartaQuieta = () => movimientoGuardado === '0';
 const estadoCapas = () => ({...history.state, cartaCapas: capasAbiertas});
 
 function iniciarHistorialCarta(){
@@ -781,6 +780,58 @@ function premiarCarta(origen,fila){
   saltarCarta(origen);
   animarCarta(porId('cartCount'),[{transform:'none'},{transform:'scale(1.5) rotate(-12deg)'},{transform:'none'}],{duration:300,delay:560});
 }
+// En celular los vasos se inclinan con el teléfono, como si pesaran.
+function iniciarGiroscopio(enPausa){
+  if(!('DeviceOrientationEvent' in window) || !matchMedia('(pointer:coarse)').matches) return;
+  const menu = porId('menu');
+  let reposo = null, meta = 0, giro = 0, impulso = 0, cuadro = 0;
+  const mover = () => {
+    cuadro = 0;
+    if(enPausa()){
+      giro = impulso = 0;
+      reposo = null;
+      menu.style.removeProperty('--giro');
+      return;
+    }
+    impulso = (impulso + (meta-giro)*.09)*.82;
+    giro += impulso;
+    menu.style.setProperty('--giro',giro.toFixed(2)+'deg');
+    if(Math.abs(meta-giro) > .05 || Math.abs(impulso) > .05) cuadro = requestAnimationFrame(mover);
+  };
+  const alInclinar = event => {
+    if(event.beta === null || event.gamma === null || enPausa()) return;
+    // Gravedad proyectada en la pantalla: no salta con el teléfono vertical, como sí hace gamma.
+    const rad = Math.PI/180, b = event.beta*rad, g = event.gamma*rad;
+    const pantalla = (screen.orientation?.angle ?? window.orientation ?? 0)*rad;
+    const lado = Math.cos(b)*Math.sin(g)*Math.cos(pantalla) - Math.sin(b)*Math.sin(pantalla);
+    const grados = Math.asin(Math.max(-1,Math.min(1,lado)))/rad;
+    // La postura en que se sostiene el teléfono pasa a ser el centro poco a poco.
+    reposo = reposo === null ? grados : reposo + (grados-reposo)*.01;
+    meta = Math.max(-16,Math.min(16,(grados-reposo)*.8));
+    if(!cuadro && Math.abs(meta-giro) > .15) cuadro = requestAnimationFrame(mover);
+  };
+  const escuchar = () => {
+    removeEventListener('deviceorientation',alInclinar);
+    addEventListener('deviceorientation',alInclinar);
+  };
+  // Android entrega el giroscopio sin preguntar, aunque Chrome también tenga requestPermission.
+  escuchar();
+  if(typeof DeviceOrientationEvent.requestPermission !== 'function') return;
+  // iPhone solo entrega el giroscopio con permiso, y solo deja pedirlo tras un toque.
+  let respuesta;
+  try { respuesta = localStorage.getItem('clowder_giroscopio'); } catch {}
+  if(respuesta === 'denied') return;
+  const pedir = () => {
+    if(cartaQuieta()) return;
+    document.removeEventListener('click',pedir,true);
+    if(reposo !== null) return; // Ya llegan lecturas: no hace falta permiso.
+    DeviceOrientationEvent.requestPermission().then(estado => {
+      try { localStorage.setItem('clowder_giroscopio',estado); } catch {}
+      if(estado === 'granted') escuchar();
+    }).catch(() => {});
+  };
+  document.addEventListener('click',pedir,true);
+}
 function iniciarMovimiento(){
   const boton = porId('movimiento');
   const titulo = document.querySelector('.carta-cabecera h1');
@@ -795,6 +846,7 @@ function iniciarMovimiento(){
     if(quieta){
       document.getAnimations().forEach(a => a.cancel());
       porId('menu').style.removeProperty('--lean');
+      porId('menu').style.removeProperty('--giro');
       filasCarta.forEach(fila => fila.vaso?.style.removeProperty('--raton'));
     }
   }
@@ -803,7 +855,6 @@ function iniciarMovimiento(){
     try { localStorage.setItem('clowder_movimiento',movimientoGuardado); } catch {}
     actualizar();
   };
-  consultaMovimiento.addEventListener('change',actualizar);
   actualizar();
   if(!cartaQuieta()){
     const visibles = filasVisibles().map(fila => fila.vaso.querySelector('img')).filter(Boolean);
@@ -850,6 +901,7 @@ function iniciarMovimiento(){
     });
   },{passive:true});
   document.addEventListener('pointerleave',() => filasCarta.forEach(fila => fila.vaso?.style.removeProperty('--raton')));
+  iniciarGiroscopio(enPausa);
   setInterval(() => {
     if(enPausa() || cuadro) return;
     const filas = filasVisibles();

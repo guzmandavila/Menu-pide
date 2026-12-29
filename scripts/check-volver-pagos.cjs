@@ -284,8 +284,8 @@ async function actualizarDesdeAnterior(browser, original){
     await pagos.getByRole('link',{name:volver,exact:true}).click();
     await pagos.waitForURL(sitio.url);
     await pagos.locator(panelPedido).waitFor({state:'visible'});
-    assert.equal(await pagos.evaluate(() => VERSION_CARTA), '20261228-volver');
-    assert.equal(await pagos.evaluate(() => caches.has('clowder-menu:/:shell-v125')), true);
+    assert.equal(await pagos.evaluate(() => VERSION_CARTA), '20261228-giro');
+    assert.equal(await pagos.evaluate(() => caches.has('clowder-menu:/:shell-v126')), true);
     assert.equal(await pagos.locator('#customerName').inputValue(), 'Borrador v124');
     assert.equal(await pagos.locator('#btnTransfer').getAttribute('aria-pressed'), 'true');
   } finally {

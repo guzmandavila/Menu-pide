@@ -84,6 +84,10 @@ Las pruebas cubren carrito, importes, horarios, configuración del contacto y ca
 
 La extracción de imágenes base64 es opcional: `python3 scripts/extract-inline-images.py --check` muestra el ahorro posible en `index.html`; sin `--check` extrae los archivos y sustituye las referencias. Conserva los bytes originales y puede ejecutarse de nuevo sin duplicarlos.
 
+## Movimiento de la carta
+
+La carta se mueve por defecto en todos los equipos, aunque el sistema pida reducir el movimiento; «Quitar movimiento» la aquieta y se recuerda en ese dispositivo. En computadora los vasos siguen el mouse; en celular siguen el giroscopio. Android lo entrega sin preguntar. iPhone exige un permiso, que se pide en el primer toque; si la persona lo niega, no se vuelve a pedir. Se comprueba con `node scripts/check-giroscopio.cjs`.
+
 ## Sorpréndeme
 
 Cambia la primera recomendación de cada camino en `PRIMERAS_SORPRESAS` de `carta.js`, usando el ID de `MENU`.

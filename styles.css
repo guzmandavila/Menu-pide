@@ -1,4 +1,4 @@
-/* Carta 20261228-volver */
+/* Carta 20261228-giro */
 @font-face{font-family:Doughie;src:url(fuentes/Doughie.ttf);font-display:swap}
 *{box-sizing:border-box}
 html{background:#000;-webkit-text-size-adjust:100%;scroll-padding-top:calc(68px + env(safe-area-inset-top));scroll-padding-bottom:calc(94px + env(safe-area-inset-bottom))}
@@ -43,7 +43,7 @@ a{color:inherit}
 .fila-cifra{position:absolute;top:1px;right:3px;min-width:17px;border-radius:9px;padding:1px 3px;background:var(--c);color:#000;font:700 12px/1.25 Rubik,system-ui,sans-serif}
 .abierta .fila-cifra{background:#000;color:#fff}
 .fila-foto{height:var(--a);display:flex;align-items:flex-end;justify-content:center;color:#000;min-width:0}
-.fila-vaso{display:flex;width:100%;height:100%;justify-content:center;align-items:flex-end;transform:rotate(calc(var(--lean,0deg) + var(--raton,0deg)));transform-origin:50% 100%;pointer-events:none}
+.fila-vaso{display:flex;width:100%;height:100%;justify-content:center;align-items:flex-end;transform:rotate(calc(var(--lean,0deg) + var(--raton,0deg) + var(--giro,0deg)*var(--peso,1)));transform-origin:50% 100%;pointer-events:none}
 .fila-vaso img{height:calc(var(--h,.82)*(var(--a) - 5px));width:auto;max-width:88%;object-fit:contain;object-position:50% 100%;transform-origin:50% 100%;transition:transform .28s cubic-bezier(.3,1.7,.5,1)}
 .fila-foto:active img{transform:scale(1.12,.84)}
 .abierta .fila-vaso{display:none}
@@ -83,6 +83,8 @@ a{color:inherit}
 .agregar,.send-btn{display:block;min-height:56px;width:100%;padding:6px;background:#000;color:#fff;font:400 24px/1 Doughie,sans-serif;transition:transform .15s}
 .agregar:active,.send-btn:active{transform:scale(.97)}
 .agregar:disabled,.send-btn:disabled{background:#555}
+.carta-fila:nth-child(3n+1){--peso:1.25}
+.carta-fila:nth-child(3n+2){--peso:.75}
 .vapor{position:absolute;inset:-8% 0 auto;height:24%;display:flex;justify-content:center;gap:9%;pointer-events:none}
 .vapor i{width:7px;border-radius:9px;background:#fff;filter:blur(4px);opacity:0;animation:vapor 2.6s ease-in-out infinite}
 .vapor i:nth-child(2){animation-delay:.5s}
